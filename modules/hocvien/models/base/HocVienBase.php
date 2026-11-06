@@ -544,8 +544,23 @@ class HocVienBase extends \app\models\HvHocVien
             [['da_nhan_ao'], 'required', 'requiredValue' => 1, 'message' => 'Bạn phải chọn đã nhận áo', 'on' => 'nhanao'],
             [['size', 'ngay_nhan_ao'], 'required', 'on' => 'nhanao'],
             [['id_xa', 'id_tinh'], 'required', 'on' => ['chuanhoadiachi', 'nhaphosomoi']],
+            [['ngay_sinh'], 'validateDu18Tuoi', 'skipOnEmpty' => true, 'on' => 'nhaphosomoi'],
             //[['id_giao_vien'], 'required', 'on'=>'phan-cong-giao-vien'], //on phan cong giao vien phu trach cho hoc vien
         ];
+    }
+    //validate ngày sinh đủ 18 tuổi chưa (check hạng A,A1)
+    public function validateDu18Tuoi($attribute, $params)
+    {
+        if ($this->$attribute) {
+            $birthDate = \DateTime::createFromFormat('d/m/Y', $this->$attribute);
+            if ($birthDate) {
+                $now = new \DateTime();
+                $age = $now->diff($birthDate)->y;
+                if ($birthDate->modify('+18 years') > $now) {
+                    $this->addError($attribute, 'Học viên chưa đủ 18 tuổi tính đến thời điểm hiện tại.');
+                }
+            }
+        }
     }
 
     /**
