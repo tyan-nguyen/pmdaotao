@@ -308,6 +308,17 @@ return [
     ],
     [
         'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'loai_nhien_lieu',
+        'format' => 'raw',
+        'value' => function ($model) {
+            return $model::getLoaiNhienLieuBadge($model->loai_nhien_lieu);
+        },
+        'filter' => \app\modules\thuexe\models\Xe::getDmLoaiNhienLieu(),
+        'contentOptions' => ['style' => 'text-align:center'],
+        'headerOptions' => ['style' => 'width:120px;text-align:center;'],
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
         'attribute' => 'id_don_vi_so_huu',
         'label' => 'Đơn vị sở hữu',
         'value' => function ($model) {

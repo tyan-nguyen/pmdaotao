@@ -96,7 +96,14 @@ if (empty($model->ma_mau)) {
             ) ?>
         </div>
 
-        <div class="col-lg-4 col-md-6">
+        <div class="col-lg-2 col-md-6">
+            <?= $form->field($model, 'loai_nhien_lieu')->dropDownList(
+                Xe::getDmLoaiNhienLieu(),
+                ['prompt' => '-- Chọn loại nhiên liệu --']
+            ) ?>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
             <?= $form->field($model, 'ngay_dang_kiem')->widget(DatePicker::classname(), [
                 'options' => [
                     'placeholder' => 'Ngày đăng kiểm...',

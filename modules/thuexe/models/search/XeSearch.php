@@ -19,7 +19,7 @@ class XeSearch extends Xe
         return [
             [['id', 'id_loai_xe', 'id_don_vi_so_huu', 'nguoi_tao', 'id_giao_vien', 'ma_so', 'stt', 'nam_san_xuat', 'nam_mua'], 'integer'],
             [['hieu_xe', 'bien_so_xe', 'ma_bien_so', 'tinh_trang_xe', 'trang_thai', 'thoi_gian_tao', 
-                'ghi_chu', 'phan_loai', 'dac_diem', 'so_hop_dong', 'so_hoa_don', 'imei_gps'], 'safe'],
+                'ghi_chu', 'phan_loai', 'dac_diem', 'so_hop_dong', 'so_hoa_don', 'imei_gps', 'loai_nhien_lieu'], 'safe'],
         ];
     }
 
@@ -58,6 +58,7 @@ class XeSearch extends Xe
             'nam_san_xuat' => $this->nam_san_xuat,
             'nam_mua' => $this->nam_mua,
             'ma_so' => $this->ma_so,
+            'loai_nhien_lieu' => $this->loai_nhien_lieu,
             
         ]);
 
@@ -111,6 +112,7 @@ class XeSearch extends Xe
             'nam_san_xuat' => $this->nam_san_xuat,
             'nam_mua' => $this->nam_mua,
             'ma_so' => $this->ma_so,
+            'loai_nhien_lieu' => $this->loai_nhien_lieu,
         ]);
         
         $query->andFilterWhere(['like', 'hieu_xe', $this->hieu_xe])

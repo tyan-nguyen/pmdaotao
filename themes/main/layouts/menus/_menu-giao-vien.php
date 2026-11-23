@@ -31,6 +31,7 @@ use app\modules\hocvien\models\KhoaHoc;
 							<li><a href="/daotao/ke-hoach-giao-vien?menu=hv1" class="slide-item" data-menu="hv1"> <i class="fe fe-file-text"></i> Lập kế hoạch</a></li>
 							<li><a href="/daotao/ql-hoc-vien?menu=hv2" class="slide-item" data-menu="hv2"> <i class="fe fe-file-text"></i> Danh sách học viên</a></li>
 							<li><a href="/thuexe/lich-dung-xe?menu=hv3" class="slide-item" data-menu="hv3"><i class="fe fe-file-text"></i> Lịch sử dụng xe</a></li>
+							<li class=""><a href="<?= Yii::getAlias('@web/xang/xac-nhan/index?menu=hv4') ?>" class="slide-item" data-menu="hv4"><i class="fe fe-file-text"></i> Xác nhận đổ xăng</a>
 
 						</ul>
 						<div class="menutabs-content px-0">

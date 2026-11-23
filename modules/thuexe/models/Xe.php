@@ -67,6 +67,47 @@ class Xe extends \app\models\PtxXe
     const PHANLOAI_TAPLAI = 'DAOTAO';
     const PHANLOAI_CHUAPHANLOAI = 'CHUAPHANLOAI';
 
+    const NL_XANG = 'XANG';
+    const NL_DAU = 'DAU';
+
+    /**
+     * Danh mục loại nhiên liệu
+     * @return string[]
+     */
+    public static function getDmLoaiNhienLieu()
+    {
+        return [
+            self::NL_XANG => 'Xăng',
+            self::NL_DAU => 'Dầu (DO)',
+        ];
+    }
+
+    /**
+     * Tên hiển thị loại nhiên liệu
+     * @param string|null $val
+     * @return string
+     */
+    public static function getLoaiNhienLieuLabel($val = null)
+    {
+        $list = self::getDmLoaiNhienLieu();
+        return $list[$val] ?? ($val ?: 'Chưa xác định');
+    }
+
+    /**
+     * Badge hiển thị loại nhiên liệu
+     * @param string|null $val
+     * @return string
+     */
+    public static function getLoaiNhienLieuBadge($val = null)
+    {
+        if ($val === self::NL_DAU) {
+            return '<span class="badge bg-warning text-dark"><i class="fa fa-tint me-1"></i>Dầu</span>';
+        } elseif ($val === self::NL_XANG) {
+            return '<span class="badge bg-primary"><i class="fa fa-tint me-1"></i>Xăng</span>';
+        }
+        return '<span class="text-muted fst-italic">Chưa có</span>';
+    }
+
     /**
      * Danh muc hinh thuc chuyen khoan
      * @return string[]
@@ -219,7 +260,7 @@ class Xe extends \app\models\PtxXe
             ], 'integer'],
             [['ghi_chu', 'dac_diem'], 'string'],
             [['imei_gps'], 'trim'],
-            [['phan_loai', 'ma_so', 'imei_gps'], 'string', 'max' => 20],
+            [['phan_loai', 'ma_so', 'imei_gps', 'loai_nhien_lieu'], 'string', 'max' => 20],
             [['tinh_trang_xe'], 'string', 'max' => 20],
             [['thoi_gian_tao', 'ngay_dang_kiem', 'ngay_cap_nhat_km'], 'safe'],
             [['bien_so_xe', 'ma_bien_so'], 'string', 'max' => 50],

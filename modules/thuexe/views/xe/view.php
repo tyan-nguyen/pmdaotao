@@ -47,7 +47,7 @@ $this->registerJsFile('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', ['posit
                                     <strong>Tên xe:</strong> <?= $model->hieu_xe ?>
 
                                 </p>
-                                <p><strong>Phân loại:</strong> <?= $model->getLabelPhanLoaiXe() ?> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>Mã số:</strong> <?= $model->ma_so ?></p>
+                                <p><strong>Phân loại:</strong> <?= $model->getLabelPhanLoaiXe() ?> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>Mã số:</strong> <?= $model->ma_so ?> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>Nhiên liệu:</strong> <?= $model::getLoaiNhienLieuBadge($model->loai_nhien_lieu) ?></p>
                             </div>
 
                             <div>

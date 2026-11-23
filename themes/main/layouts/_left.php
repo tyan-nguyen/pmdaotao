@@ -65,6 +65,8 @@ use app\modules\user\models\User;
 
 					<?= $this->render('menus/dao-tao') ?>
 
+					<?= $this->render('menus/cay-xang') ?>
+
 					<?= $this->render('menus/sua-chua') ?>
 
 					<?= $this->render('menus/mua-sam') ?>

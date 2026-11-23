@@ -58,6 +58,9 @@ $config = [
         'taisan' => [
             'class' => 'app\modules\taisan\TaiSanModule',
         ],
+        'xang' => [
+            'class' => 'app\modules\xang\XangModule',
+        ],
         /* 'dynamikjs' => [
             'class' => 'dastanaron\dropzone\DynamicJSModule'
         ], */
