@@ -112,7 +112,7 @@ Yii::$app->params['showView'] = true;
                             [''],
                             ['data-pjax' => 1, 'class' => 'dropdown-item', 'title' => 'Tải lại']
                         )
-                        .
+                        /*  .
                         Html::a(
                             '<i class="fas fa fa-car" aria-hidden="true"></i> Đồng bộ Xe (QL Xe)',
                             'javascript:void(0)',
@@ -121,7 +121,7 @@ Yii::$app->params['showView'] = true;
                                 'data-url' => Url::to(['sync-xe']),
                                 'title' => 'Đồng bộ danh sách xe từ Quản lý Xe sang Tài sản',
                             ]
-                        )
+                        ) */
                         .
                         Html::a(
                             '<i class="fas fa fa-trash" aria-hidden="true"></i>&nbsp; Xóa đã chọn',
