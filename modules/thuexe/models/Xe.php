@@ -13,6 +13,7 @@ use app\modules\daotao\models\KeHoach;
 use app\modules\daotao\models\TietHoc;
 use app\modules\demxe\models\DemXe;
 use app\modules\taisan\models\PhieuDeNghi;
+use app\modules\taisan\models\TaiSan;
 use app\models\PtxXeVitriGps;
 
 /**
@@ -457,6 +458,14 @@ class Xe extends \app\models\PtxXe
     public function afterSave($insert, $changedAttributes)
     {
         parent::afterSave($insert, $changedAttributes);
+
+        // Đồng bộ an toàn sang bảng Tài sản (cp_tai_san), bọc try/catch để không ảnh hưởng thao tác bên Quản lý Xe
+        try {
+            TaiSan::syncFromXe($this);
+        } catch (\Throwable $e) {
+            Yii::error('Lỗi đồng bộ Xe #' . $this->id . ' sang Tài sản: ' . $e->getMessage(), __METHOD__);
+        }
+
         //create qr code
         if (empty($this->ma_bien_so)) {
             return;

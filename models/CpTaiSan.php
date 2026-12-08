@@ -8,6 +8,9 @@ use Yii;
  * This is the model class for table "cp_tai_san".
  *
  * @property int $id
+ * @property int|null $parent_id
+ * @property string|null $nguon_du_lieu
+ * @property int|null $ref_id
  * @property string|null $autoid
  * @property string $ma_tai_san
  * @property string $ten_tai_san
@@ -23,6 +26,7 @@ use Yii;
  * @property string|null $thoi_han_bao_hanh
  * @property string|null $ghi_chu_bao_hanh
  * @property int|null $vi_tri_id
+ * @property string|null $toa_do
  * @property int|null $phong_ban_id
  * @property int|null $nguoi_chiu_trach_nhiem_id
  * @property string|null $muc_dich_su_dung
@@ -32,6 +36,8 @@ use Yii;
  * @property string|null $thoi_gian_tao
  * @property int|null $nguoi_tao
  *
+ * @property CpTaiSan $parent
+ * @property CpTaiSan[] $children
  * @property CpTaiSanTag[] $cpTaiSanTags
  * @property CpDanhMucTaiSan $danhMuc
  * @property CpLoaiTaiSan $loaiTaiSan
@@ -58,17 +64,19 @@ class CpTaiSan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['autoid', 'loai_tai_san_id', 'danh_muc_id', 'model', 'serial', 'so_tien', 'nha_cung_cap_id', 'so_hoa_don', 'so_hop_dong', 'ngay_mua', 'thoi_han_bao_hanh', 'ghi_chu_bao_hanh', 'vi_tri_id', 'phong_ban_id', 'nguoi_chiu_trach_nhiem_id', 'muc_dich_su_dung', 'ngay_dua_vao_su_dung', 'trang_thai', 'ghi_chu', 'nguoi_tao'], 'default', 'value' => null],
+            [['parent_id', 'nguon_du_lieu', 'ref_id', 'autoid', 'loai_tai_san_id', 'danh_muc_id', 'model', 'serial', 'so_tien', 'nha_cung_cap_id', 'so_hoa_don', 'so_hop_dong', 'ngay_mua', 'thoi_han_bao_hanh', 'ghi_chu_bao_hanh', 'vi_tri_id', 'toa_do', 'phong_ban_id', 'nguoi_chiu_trach_nhiem_id', 'muc_dich_su_dung', 'ngay_dua_vao_su_dung', 'trang_thai', 'ghi_chu', 'nguoi_tao'], 'default', 'value' => null],
             [['ma_tai_san', 'ten_tai_san'], 'required'],
-            [['loai_tai_san_id', 'danh_muc_id', 'nha_cung_cap_id', 'vi_tri_id', 'phong_ban_id', 'nguoi_chiu_trach_nhiem_id', 'nguoi_tao'], 'integer'],
+            [['parent_id', 'ref_id', 'loai_tai_san_id', 'danh_muc_id', 'nha_cung_cap_id', 'vi_tri_id', 'phong_ban_id', 'nguoi_chiu_trach_nhiem_id', 'nguoi_tao'], 'integer'],
             [['so_tien'], 'number'],
             [['ngay_mua', 'thoi_han_bao_hanh', 'ngay_dua_vao_su_dung', 'thoi_gian_tao'], 'safe'],
             [['ghi_chu_bao_hanh', 'muc_dich_su_dung', 'ghi_chu'], 'string'],
-            [['autoid', 'ma_tai_san'], 'string', 'max' => 100],
+            [['nguon_du_lieu', 'trang_thai'], 'string', 'max' => 50],
+            [['autoid', 'ma_tai_san', 'toa_do'], 'string', 'max' => 100],
             [['ten_tai_san', 'model', 'serial'], 'string', 'max' => 255],
             [['so_hoa_don', 'so_hop_dong'], 'string', 'max' => 200],
-            [['trang_thai'], 'string', 'max' => 50],
             [['ma_tai_san'], 'unique'],
+            [['nguon_du_lieu', 'ref_id'], 'unique', 'targetAttribute' => ['nguon_du_lieu', 'ref_id']],
+            [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => CpTaiSan::class, 'targetAttribute' => ['parent_id' => 'id']],
             [['loai_tai_san_id'], 'exist', 'skipOnError' => true, 'targetClass' => CpLoaiTaiSan::class, 'targetAttribute' => ['loai_tai_san_id' => 'id']],
             [['danh_muc_id'], 'exist', 'skipOnError' => true, 'targetClass' => CpDanhMucTaiSan::class, 'targetAttribute' => ['danh_muc_id' => 'id']],
             [['nha_cung_cap_id'], 'exist', 'skipOnError' => true, 'targetClass' => CpDmDonVi::class, 'targetAttribute' => ['nha_cung_cap_id' => 'id']],
@@ -85,6 +93,9 @@ class CpTaiSan extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'parent_id' => 'Parent ID',
+            'nguon_du_lieu' => 'Nguon Du Lieu',
+            'ref_id' => 'Ref ID',
             'autoid' => 'Autoid',
             'ma_tai_san' => 'Ma Tai San',
             'ten_tai_san' => 'Ten Tai San',
@@ -100,6 +111,7 @@ class CpTaiSan extends \yii\db\ActiveRecord
             'thoi_han_bao_hanh' => 'Thoi Han Bao Hanh',
             'ghi_chu_bao_hanh' => 'Ghi Chu Bao Hanh',
             'vi_tri_id' => 'Vi Tri ID',
+            'toa_do' => 'Toa Do',
             'phong_ban_id' => 'Phong Ban ID',
             'nguoi_chiu_trach_nhiem_id' => 'Nguoi Chiu Trach Nhiem ID',
             'muc_dich_su_dung' => 'Muc Dich Su Dung',

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặc Tả Yêu Cầu Nghiệp Vụ - Phân Hệ Quản Lý Xe</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Mermaid CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'neutral',
+            fontFamily: 'Be Vietnam Pro',
+            securityLevel: 'loose'
+        });
+    </script>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 18mm 16mm 20mm 16mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Be Vietnam Pro', sans-serif;
+                font-size: 9pt;
+                color: #64748b;
+            }
+            @bottom-left {
+                content: "Tài liệu Yêu cầu Phân hệ Quản lý Xe";
+                font-family: 'Be Vietnam Pro', sans-serif;
+                font-size: 9pt;
+                color: #64748b;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.65;
+            color: #1e293b;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .document-header {
+            border-bottom: 2px solid #0284c7;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .doc-title {
+            font-size: 20pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .doc-subtitle {
+            font-size: 11pt;
+            color: #0284c7;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .doc-meta {
+            text-align: right;
+            font-size: 8.5pt;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        h1 {
+            font-size: 15pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 28px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1.5px solid #e2e8f0;
+            page-break-after: avoid;
+        }
+
+        h2 {
+            font-size: 13pt;
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-top: 22px;
+            margin-bottom: 10px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 11.5pt;
+            font-weight: 600;
+            color: #334155;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin-top: 0;
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 12px;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 18px 0;
+            font-size: 9.5pt;
+            page-break-inside: auto;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 9.5pt;
+        }
+
+        td {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        /* Code block & Pre */
+        pre {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+            font-size: 8.5pt;
+            overflow-x: auto;
+            margin: 12px 0 16px 0;
+            page-break-inside: avoid;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 8.5pt;
+            background-color: #f1f5f9;
+            color: #be185d;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: #e2e8f0;
+            padding: 0;
+            border: none;
+        }
+
+        /* Blockquotes / Callouts */
+        blockquote {
+            margin: 12px 0 16px 0;
+            padding: 10px 14px;
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            color: #1e40af;
+            font-size: 9.5pt;
+            border-radius: 0 4px 4px 0;
+            page-break-inside: avoid;
+        }
+
+        blockquote p {
+            margin: 0;
+        }
+
+        /* Mermaid Diagrams container */
+        .mermaid {
+            text-align: center;
+            margin: 16px 0;
+            padding: 14px;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            page-break-inside: avoid;
+        }
+
+        .mermaid svg {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 8pt;
+            font-weight: 600;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="document-header">
+        <div>
+            <div class="doc-subtitle">Hệ thống Quản trị Doanh nghiệp & Đội xe</div>
+            <div class="doc-title">Tài Liệu Đặc Tả Yêu Cầu (SRS)</div>
+        </div>
+        <div class="doc-meta">
+            <strong>Phân hệ:</strong> Quản lý Xe & Thiết bị<br>
+            <strong>Phiên bản:</strong> 1.0 (Chuẩn hóa thiết kế mới)<br>
+            <strong>Ngày xuất:</strong> 22/10/2026
+        </div>
+    </div>
+
+    <h1>TÀI LIỆU ĐẶC TẢ YÊU CẦU NGHIỆP VỤ (SRS)</h1>
+<h2>PHÂN HỆ QUẢN LÝ XE &amp; ĐỘI XE (FLEET MANAGEMENT SYSTEM)</h2>
+<hr />
+<h2>1. MỤC TIÊU &amp; PHẠM VI TÀI LIỆU</h2>
+<h3>1.1. Mục đích</h3>
+<p>Tài liệu này đặc tả toàn bộ yêu cầu nghiệp vụ, cấu trúc dữ liệu, quy tắc logic và quy trình vận hành của <strong>Phân hệ Quản lý Xe</strong>, phục vụ cho việc phân tích, thiết kế cơ sở dữ liệu (Database Design) và phát triển lại phân hệ trên nền tảng phần mềm mới (ERP / Fleet Management).</p>
+<h3>1.2. Phạm vi chức năng bao gồm</h3>
+<ol>
+<li><strong>Quản lý Hồ sơ Đội xe (Vehicle Master Data)</strong>: Quản lý lý lịch xe, thông số kỹ thuật, trạng thái vận hành, đơn vị sở hữu, mã QR nhận diện và theo dõi số Km (Odometer).</li>
+<li><strong>Quản lý Giấy tờ xe &amp; Cảnh báo thời hạn (Documents &amp; Expiry Alert Engine)</strong>: Phân loại giấy tờ, kiểm soát tính bắt buộc, theo dõi hạn định và tự động cảnh báo theo thời gian thực (Đã hết hạn, Sắp hết hạn, Chưa đủ giấy tờ).</li>
+<li><strong>Giám sát Vị trí GPS &amp; Vùng giới hạn (Telematics &amp; Geofencing)</strong>: Tiếp nhận dữ liệu định vị, trạng thái khóa điện (ACC), bản đồ thời gian thực, thiết lập hàng rào địa lý (Geofence) và cảnh báo xe rời khỏi khu vực quy định.</li>
+<li><strong>Quản lý Phiếu Đề nghị Sửa chữa / Bảo dưỡng xe (Maintenance &amp; Repair Workflow)</strong>: Quy trình lập đề nghị, phê duyệt nhiều bước, ghi nhận Km thực tế, lập dự toán chi tiết phụ tùng/vật tư, nghiệm thu hoàn thành và cập nhật lịch sử chi phí.</li>
+</ol>
+<h3>1.3. Ranh giới loại trừ (Strict Exclusions)</h3>
+<p>Tài liệu <strong>tuyệt đối không bao gồm</strong> các nghiệp vụ đặc thù ngành đào tạo lái xe:<br />
+- Không bao gồm: Quản lý lịch thuê xe sân tập, lịch dạy học thực hành, ghép giáo viên/học viên.<br />
+- Không bao gồm: Thiết bị giám sát thời gian và quãng đường (DAT).<br />
+- Không bao gồm: Nhận diện camera đếm vòng/lượt sân cảm biến, đối soát cuốc xe tập lái.</p>
+<hr />
+<h2>2. MODULE 1: QUẢN LÝ HỒ SƠ ĐỘI XE (VEHICLE PROFILES)</h2>
+<div class="mermaid">
+classDiagram
+    class Xe {
+        +String ma_so
+        +String bien_so_xe
+        +String ma_bien_so
+        +String hieu_xe
+        +Int id_loai_xe
+        +Int id_don_vi_so_huu
+        +String so_khung
+        +String so_may
+        +String mau_sac
+        +Int nam_san_xuat
+        +Int nam_mua
+        +Decimal so_km_ban_dau
+        +Date ngay_cap_nhat_km
+        +String imei_gps
+        +String tinh_trang
+        +Decimal so_tien
+        +String qr_code_url
+        +getKmHienTai() Decimal
+    }
+    class LoaiXe {
+        +Int id
+        +String ten_loai_xe
+        +String ghi_chu
+    }
+    class DonViSoHuu {
+        +Int id
+        +String ten_don_vi
+        +String ma_don_vi
+    }
+    Xe --> LoaiXe : Thuộc loại
+    Xe --> DonViSoHuu : Thuộc đơn vị
+</div>
+
+<h3>2.1. Cấu trúc trường dữ liệu xe</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tên trường</th>
+<th style="text-align: left;">Kiểu dữ liệu</th>
+<th style="text-align: center;">Bắt buộc</th>
+<th style="text-align: left;">Ý nghĩa &amp; Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ma_so</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Mã định danh xe nội bộ (Unique).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bien_so_xe</code></td>
+<td style="text-align: left;">VARCHAR(20)</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Biển số xe đăng ký (VD: <code>72A-123.45</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ma_bien_so</code></td>
+<td style="text-align: left;">VARCHAR(20)</td>
+<td style="text-align: center;">Tự sinh</td>
+<td style="text-align: left;">Biển số chuẩn hóa: Loại bỏ khoảng trắng, dấu chấm, gạch ngang (VD: <code>72A12345</code>). Dùng làm khóa tìm kiếm nhanh và đặt tên tệp mã QR.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>hieu_xe</code></td>
+<td style="text-align: left;">VARCHAR(100)</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Nhãn hiệu &amp; Dòng xe (VD: <em>Toyota Vios 1.5G, Hyundai Accent</em>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id_loai_xe</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Khóa ngoại danh mục loại xe (VD: Xe 4 chỗ, Xe 7 chỗ, Xe tải, Xe đầu kéo...).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id_don_vi_so_huu</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Chi nhánh, phòng ban hoặc pháp nhân sở hữu xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_khung</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Số khung (VIN number) ghi trên giấy đăng ký.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_may</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Số máy (Engine number) ghi trên giấy đăng ký.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mau_sac</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Màu sơn thực tế của xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nam_san_xuat</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Năm xuất xưởng.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nam_mua</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Năm doanh nghiệp mua/đưa vào sử dụng.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_km_ban_dau</code></td>
+<td style="text-align: left;">DECIMAL(12,2)</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Số Odometer ghi nhận khi khai báo xe vào hệ thống (mặc định: <code>0</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ngay_cap_nhat_km</code></td>
+<td style="text-align: left;">DATE</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Ngày chốt số Odometer ban đầu.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id_tai_xe</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Nhân sự/Tài xế chính phụ trách xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tinh_trang</code></td>
+<td style="text-align: left;">ENUM</td>
+<td style="text-align: center;">Có</td>
+<td style="text-align: left;">Trạng thái kỹ thuật: <code>BINHTHUONG</code>, <code>HUHONG</code>, <code>SUACHUA</code>, <code>BAOTRI</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_tien</code></td>
+<td style="text-align: left;">DECIMAL(15,2)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Nguyên giá mua sắm tài sản xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nha_cung_cap</code></td>
+<td style="text-align: left;">VARCHAR(255)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Đơn vị bán xe hoặc bàn giao xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_hoa_don</code></td>
+<td style="text-align: left;">VARCHAR(100)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Số hóa đơn tài chính khi mua xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_hop_dong</code></td>
+<td style="text-align: left;">VARCHAR(100)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Số hợp đồng mua sắm xe.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>imei_gps</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: center;">Không</td>
+<td style="text-align: left;">Mã định danh IMEI thiết bị định vị gắn trên xe (liên kết Module GPS).</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2. Quy tắc nghiệp vụ (Business Rules)</h3>
+<ol>
+<li><strong>Chuẩn hóa biển số xe</strong>: Hệ thống tự động chuyển đổi <code>bien_so_xe</code> thành <code>ma_bien_so</code> viết hoa, loại bỏ ký tự không phải chữ/số để phục vụ định danh API và tìm kiếm.</li>
+<li><strong>Tự động sinh mã QR nhận diện (QR Code)</strong>:<br />
+   - Khi tạo mới hoặc cập nhật biển số xe, hệ thống tự động sinh ảnh QR chứa <code>ma_bien_so</code> (hoặc URL hồ sơ xe) lưu vào máy chủ.<br />
+   - Mã QR dùng để in tem dán lên góc kính xe, cho phép quét nhanh bằng điện thoại/máy tính bảng để kiểm tra lý lịch, hồ sơ giấy tờ và tạo phiếu sửa chữa.</li>
+<li><strong>Thuật toán tính số Km (Odometer) hiện tại</strong>:<br />
+   $$\text{Km Hiện Tại} = \max\Big(\text{so_km_ban_dau},\, \max(\text{so_km_luc_yeu_cau của các phiếu sửa chữa/bảo dưỡng đã duyệt})\Big)$$<br />
+   - Đảm bảo số Km của xe luôn tăng dần theo thời gian, không bị giảm do lỗi nhập liệu.</li>
+</ol>
+<hr />
+<h2>3. MODULE 2: QUẢN LÝ GIẤY TỜ XE &amp; CẢNH BÁO THỜI HẠN</h2>
+<h3>3.1. Danh mục Loại giấy tờ (<code>LoaiGiayTo</code>)</h3>
+<p>Hệ thống cho phép cấu hình linh hoạt các loại giấy tờ pháp lý của phương tiện:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Trường dữ liệu</th>
+<th style="text-align: left;">Kiểu</th>
+<th style="text-align: left;">Mô tả nghiệp vụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ten_loai</code></td>
+<td style="text-align: left;">VARCHAR(255)</td>
+<td style="text-align: left;">Tên loại giấy tờ (VD: <em>Đăng kiểm, Bảo hiểm TNDS bắt buộc, Phù hiệu xe, Bảo hiểm thân vỏ, Giấy đăng ký xe</em>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>la_bat_buoc</code></td>
+<td style="text-align: left;">BOOLEAN</td>
+<td style="text-align: left;"><code>1</code>: Xe bắt buộc phải có giấy tờ này mới đủ điều kiện hoạt động; <code>0</code>: Tùy chọn.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>check_het_han</code></td>
+<td style="text-align: left;">BOOLEAN</td>
+<td style="text-align: left;"><code>1</code>: Giấy tờ có thời hạn định kỳ cần theo dõi; <code>0</code>: Giấy tờ vô thời hạn (như Cà-vẹt/Giấy đăng ký gốc).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_ngay_bao_truoc</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Số ngày hệ thống bắt đầu hiển thị cảnh báo trước ngày hết hạn (Mặc định: 30 ngày).</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2. Quản lý Hồ sơ Giấy tờ theo Xe (<code>XeGiayTo</code>)</h3>
+<p>Mỗi xe có lịch sử lưu trữ nhiều bản ghi giấy tờ. Mỗi lần gia hạn sẽ tạo một bản ghi mới:<br />
+- <code>id_xe</code>: Liên kết tới xe.<br />
+- <code>id_loai_giay_to</code>: Liên kết tới loại giấy tờ.<br />
+- <code>so_giay_to</code>: Số hiệu chứng nhận/ấn chỉ (VD: số seri đăng kiểm, số hợp đồng bảo hiểm).<br />
+- <code>ngay_bat_dau</code>: Ngày hiệu lực.<br />
+- <code>ngay_ket_thuc</code>: Ngày hết hạn (NULL nếu giấy tờ không có thời hạn).<br />
+- <code>tep_dinh_kem</code>: Đường dẫn file scan hoặc ảnh chụp giấy tờ (PDF, JPG, PNG).<br />
+- <code>ghi_chu</code>: Thông tin bổ sung (Công ty bảo hiểm, Trạm đăng kiểm...).</p>
+<blockquote>
+<p><strong>Lưu ý kiểm tra phiên bản</strong>: Khi xét hạn giấy tờ, hệ thống chỉ kiểm tra bản ghi có hiệu lực mới nhất (<code>MAX(id)</code> theo từng cặp <code>[id_xe, id_loai_giay_to]</code>).</p>
+</blockquote>
+<h3>3.3. Động cơ tính toán Trạng thái &amp; Mức độ Cảnh báo (Alert Engine)</h3>
+<div class="mermaid">
+flowchart TD
+    Start([Xét hồ sơ giấy tờ xe]) --> CheckMissing{Có thiếu giấy tờ bắt buộc?}
+    CheckMissing -- Có --> StatusThieu[Trạng thái: THIEU_GIAY_TO<br>Badge: Xám<br>Chưa đủ điều kiện pháp lý]
+    CheckMissing -- Không --> CheckExpired{Có giấy tờ nào:<br>ngay_ket_thuc < Ngày hiện tại?}
+
+    CheckExpired -- Có --> StatusHet[Trạng thái: DA_HET<br>Badge: Đỏ Khẩn cấp<br>Cấm xe xuất phát]
+    CheckExpired -- Không --> CheckNearExp{Có giấy tờ nào:<br>Ngày hiện tại <= ngay_ket_thuc <= (Ngày hiện tại + so_ngay_bao_truoc)?}
+
+    CheckNearExp -- Có --> StatusSapHet[Trạng thái: SAP_HET<br>Badge: Vàng Cảnh báo<br>Cần lập kế hoạch gia hạn]
+    CheckNearExp -- Không --> StatusConHan[Trạng thái: CON_HAN<br>Badge: Xanh An toàn<br>Xe hợp lệ]
+</div>
+
+<h3>3.4. Định nghĩa chi tiết 4 trạng thái giấy tờ</h3>
+<ol>
+<li><strong><code>DA_HET</code> (Đã hết hạn - Cấp độ ĐỎ)</strong>:<br />
+   - Điều kiện: Tồn tại ít nhất 1 giấy tờ có <code>check_het_han = 1</code> và <code>ngay_ket_thuc &lt; CURRENT_DATE</code>.<br />
+   - Hành động hệ thống: Đánh dấu xe không đủ điều kiện an toàn, đưa vào bảng cảnh báo khẩn cấp cho ban giám đốc/quản trị đội xe.</li>
+<li><strong><code>SAP_HET</code> (Sắp hết hạn - Cấp độ VÀNG)</strong>:<br />
+   - Điều kiện: Không có giấy tờ đã hết hạn, nhưng tồn tại ít nhất 1 giấy tờ có:<br />
+     $$\text{CURRENT_DATE} \le \text{ngay_ket_thuc} \le (\text{CURRENT_DATE} + \text{so_ngay_bao_truoc})$$<br />
+   - Hành động hệ thống: Đưa vào danh sách chờ gia hạn/đăng kiểm trong tháng để bộ phận hành chính làm thủ tục.</li>
+<li><strong><code>THIEU_GIAY_TO</code> (Chưa đủ giấy tờ - Cấp độ XÁM)</strong>:<br />
+   - Điều kiện: Xe chưa được tải lên đầy đủ các loại giấy tờ có cấu hình <code>la_bat_buoc = 1</code>.</li>
+<li><strong><code>CON_HAN</code> (Hợp lệ - Cấp độ XANH)</strong>:<br />
+   - Điều kiện: Đầy đủ giấy tờ bắt buộc và toàn bộ giấy tờ đều còn hạn trên <code>so_ngay_bao_truoc</code>.</li>
+</ol>
+<hr />
+<h2>4. MODULE 3: GIÁM SÁT ĐỊNH VỊ GPS &amp; VÙNG GIỚI HẠN (GEOFENCING)</h2>
+<h3>4.1. Cấu trúc dữ liệu Tọa độ Realtime (<code>XeVitriGps</code>)</h3>
+<p>Dữ liệu gửi từ thiết bị định vị phần cứng gắn trên xe hoặc qua API Gateway trung gian:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Trường dữ liệu</th>
+<th style="text-align: left;">Kiểu</th>
+<th style="text-align: left;">Mô tả nghiệp vụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>imei</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: left;">Mã định danh thiết bị GPS (Khóa liên kết với <code>Xe.imei_gps</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>latitude</code></td>
+<td style="text-align: left;">DECIMAL(10,7)</td>
+<td style="text-align: left;">Vĩ độ WGS-84 (VD: <code>10.762622</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>longitude</code></td>
+<td style="text-align: left;">DECIMAL(10,7)</td>
+<td style="text-align: left;">Kinh độ WGS-84 (VD: <code>106.660172</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>speed</code></td>
+<td style="text-align: left;">DECIMAL(6,2)</td>
+<td style="text-align: left;">Tốc độ tức thời (km/h).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rotation</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Góc xoay hướng di chuyển ($0^\circ - 360^\circ$).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>acc</code></td>
+<td style="text-align: left;">TINYINT</td>
+<td style="text-align: left;">Trạng thái khóa điện/động cơ: <code>1</code> (Khóa điện BẬT / Đang nổ máy), <code>0</code> (Khóa điện TẮT).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>signal_quality</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Mức chất lượng sóng GPS / GSM ($0 - 100\%$).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>time_record</code></td>
+<td style="text-align: left;">DATETIME</td>
+<td style="text-align: left;">Dấu mốc thời gian ghi nhận từ thiết bị GPS.</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2. Logic xác định Trạng thái Vận hành xe</h3>
+<p>Dựa vào thời gian cập nhật gần nhất ($\Delta t = \text{NOW}() - \text{time_record}$):<br />
+- <strong>Đang hoạt động / Đang chạy (Marker Xanh)</strong>:<br />
+  - $\Delta t \le 5\text{ phút}$, HOẶC<br />
+  - ($\Delta t \le 30\text{ phút}$ VÀ (<code>speed &gt; 0</code> HOẶC <code>acc = 1</code>)).<br />
+- <strong>Dừng đỗ / Tắt máy (Marker Đỏ)</strong>:<br />
+  - $\Delta t &gt; 30\text{ phút}$, HOẶC (<code>speed = 0</code> VÀ <code>acc = 0</code>).</p>
+<h3>4.3. Quản lý Vùng giới hạn (Geofencing) &amp; Cảnh báo rời vùng</h3>
+<ul>
+<li><strong>Bảng <code>XeVungGioiHan</code></strong>:</li>
+<li><code>ten_vung</code>: Tên khu vực (VD: <em>Bãi đỗ xe trung tâm, Trụ sở Chi nhánh 1, Khuôn viên nhà máy</em>).</li>
+<li><code>toa_do_polygon</code>: Chuỗi JSON danh sách tọa độ đỉnh đa giác tạo thành ranh giới khép kín:<br />
+<code>json
+    [
+      {"lat": 10.76262, "lng": 106.66017},
+      {"lat": 10.76310, "lng": 106.66205},
+      {"lat": 10.76120, "lng": 106.66250},
+      {"lat": 10.76080, "lng": 106.66050}
+    ]</code></li>
+<li><strong>Thuật toán kiểm tra xe trong/ngoài vùng (Point-in-Polygon - Ray Casting Algorithm)</strong>:</li>
+<li>Đầu vào: Tọa độ hiện tại $(P_{lat}, P_{lng})$ của xe và danh sách đa giác các vùng giới hạn.</li>
+<li>Xử lý: Phóng tia song song với trục kinh độ từ điểm $P$, đếm số giao điểm với các cạnh của đa giác.<ul>
+<li>Nếu số giao điểm là <strong>Lẻ</strong> $\rightarrow$ Xe nằm <strong>Bên trong khuôn viên</strong>.</li>
+<li>Nếu số giao điểm là <strong>Chẵn</strong> hoặc <strong>0</strong> $\rightarrow$ Xe nằm <strong>Ngoài vùng quy định (Ra đường / Đi ngoại tỉnh)</strong>.</li>
+</ul>
+</li>
+<li><strong>Cảnh báo</strong>: Hệ thống tự động kích hoạt cảnh báo nếu xe có trạng thái chạy ngoài vùng vào các khung giờ không được cấp phép.</li>
+</ul>
+<h3>4.4. Yêu cầu giao diện Bản đồ Tổng quan (Fleet Map Dashboard)</h3>
+<ul>
+<li>Tích hợp thư viện bản đồ (OpenStreetMap / Leaflet / Google Maps).</li>
+<li>Hiển thị toàn bộ đội xe trên cùng một bản đồ với màu sắc marker phân biệt theo trạng thái (Xanh: Đang chạy, Đỏ: Dừng đỗ, Xám: Mất tín hiệu).</li>
+<li>Lọc nhanh danh sách xe theo: Đơn vị sở hữu, trạng thái hoạt động, tìm kiếm theo biển số xe.</li>
+<li>Click vào xe sẽ hiển thị Popup: Biển số, người lái, vận tốc hiện tại, trạng thái động cơ (ACC On/Off), thời điểm cập nhật cuối và địa chỉ tương đối.</li>
+</ul>
+<hr />
+<h2>5. MODULE 4: PHIẾU ĐỀ NGHỊ SỬA CHỮA / BẢO DƯỠNG XE</h2>
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> NHAP : Người phụ trách tạo phiếu
+    NHAP --> CHO_DUYET : Gửi đề nghị
+    CHO_DUYET --> KHONG_DUYET : Cấp quản lý từ chối
+    KHONG_DUYET --> NHAP : Chỉnh sửa lại
+    CHO_DUYET --> DA_DUYET : Cấp quản lý phê duyệt
+    DA_DUYET --> DANG_SUA : Chuyển vào Xưởng/Garage
+    DANG_SUA --> HOAN_THANH : Nghiệm thu bàn giao
+    HOAN_THANH --> [*] : Cập nhật Odometer & Chi phí
+</div>
+
+<h3>5.1. Phân loại yêu cầu sửa chữa / bảo dưỡng (<code>loai_yeu_cau</code>)</h3>
+<ol>
+<li><code>BAO_DUONG</code>: Bảo dưỡng định kỳ theo Km hoặc định kỳ thời gian (thay nhớt, lọc gió, kiểm tra lốp...).</li>
+<li><code>SUA_CHUA</code>: Sửa chữa đột xuất khi có hư hỏng, sự cố phát sinh.</li>
+<li><code>LAP_DAT</code>: Lắp đặt thiết bị, phụ kiện (camera hành trình, định vị, phụ tùng nâng cấp).</li>
+<li><code>BAO_HIEM</code>: Thực hiện sửa chữa do tai nạn qua bồi thường của bảo hiểm.</li>
+<li><code>DANG_KIEM</code>: Đưa xe đi kiểm định chất lượng an toàn kỹ thuật.</li>
+<li><code>BAO_HANH</code>: Sửa chữa theo chính sách bảo hành của hãng/đại lý.</li>
+</ol>
+<h3>5.2. Cấu trúc dữ liệu Phiếu đề nghị (<code>PhieuDeNghi</code>)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Trường dữ liệu</th>
+<th style="text-align: left;">Kiểu</th>
+<th style="text-align: left;">Mô tả nghiệp vụ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>so_phieu</code></td>
+<td style="text-align: left;">VARCHAR(50)</td>
+<td style="text-align: left;">Mã số phiếu tự sinh (VD: <code>SC-2026-0001</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id_xe</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Xe cần sửa chữa / bảo dưỡng.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nguoi_de_nghi</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Người lập phiếu (Tài xế, kỹ thuật viên hoặc quản trị đội xe).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ngay_de_nghi</code></td>
+<td style="text-align: left;">DATE</td>
+<td style="text-align: left;">Ngày gửi yêu cầu.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>loai_yeu_cau</code></td>
+<td style="text-align: left;">ENUM</td>
+<td style="text-align: left;">1 trong 6 loại yêu cầu nêu trên.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_km_luc_yeu_cau</code></td>
+<td style="text-align: left;">DECIMAL(12,2)</td>
+<td style="text-align: left;">Số Odometer ghi nhận thực tế trên đồng hồ xe tại thời điểm lập phiếu.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>so_km_truoc</code></td>
+<td style="text-align: left;">DECIMAL(12,2)</td>
+<td style="text-align: left;">Số Odometer ghi nhận ở lần bảo dưỡng/sửa chữa liền trước (hệ thống tự điền).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>noi_dung_de_nghi</code></td>
+<td style="text-align: left;">TEXT</td>
+<td style="text-align: left;">Diễn giải hiện trạng, hiện tượng hỏng hóc hoặc nội dung bảo dưỡng cần làm.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>id_don_vi_thuc_hien</code></td>
+<td style="text-align: left;">INT</td>
+<td style="text-align: left;">Xưởng nội bộ hoặc Nhà cung cấp/Garage dịch vụ bên ngoài.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ngay_bat_dau</code></td>
+<td style="text-align: left;">DATE</td>
+<td style="text-align: left;">Ngày xe vào xưởng thực hiện.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ngay_hoan_thanh</code></td>
+<td style="text-align: left;">DATE</td>
+<td style="text-align: left;">Ngày nghiệm thu xe xuất xưởng.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tong_tien_du_kien</code></td>
+<td style="text-align: left;">DECIMAL(15,2)</td>
+<td style="text-align: left;">Tổng dự toán kinh phí đề xuất duyệt.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tong_tien_thuc_te</code></td>
+<td style="text-align: left;">DECIMAL(15,2)</td>
+<td style="text-align: left;">Tổng chi phí quyết toán thực tế sau khi xong.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>trang_thai</code></td>
+<td style="text-align: left;">ENUM</td>
+<td style="text-align: left;"><code>NHAP</code>, <code>CHO_DUYET</code>, <code>DA_DUYET</code>, <code>KHONG_DUYET</code>, <code>DANG_SUA</code>, <code>HOAN_THANH</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ly_do_tu_choi</code></td>
+<td style="text-align: left;">TEXT</td>
+<td style="text-align: left;">Diễn giải lý do khi cấp quản lý không duyệt phiếu.</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3. Chi tiết Hạng mục &amp; Phụ tùng vật tư (<code>PhieuChiTiet</code>)</h3>
+<p>Mỗi phiếu đề nghị gồm nhiều dòng chi tiết:<br />
+- <code>ten_hang_muc</code>: Tên công việc sửa chữa hoặc tên phụ tùng thay thế (VD: <em>Thay dầu nhớt động cơ Castrol 20W50, Tiện đĩa phanh, Ép rotuyn lái</em>).<br />
+- <code>so_luong</code>: Số lượng (Cái, Lít, Bộ, Giờ công...).<br />
+- <code>don_vi_tinh</code>: Đơn vị đo lường.<br />
+- <code>don_gia_du_kien</code>: Đơn giá dự toán.<br />
+- <code>don_gia_thuc_te</code>: Đơn giá hóa đơn thực tế từ Garage.<br />
+- <code>thanh_tien</code>: Tự động tính $= \text{so_luong} \times \text{don_gia_thuc_te}$.<br />
+- <code>ghi_chu</code>: Ghi chú riêng cho từng hạng mục.</p>
+<h3>5.4. Quy tắc nghiệp vụ tự động hóa khi Nghiệm thu Hoàn thành</h3>
+<p>Khi phiếu sửa chữa chuyển sang trạng thái <code>HOAN_THANH</code>:<br />
+1. <strong>Cập nhật Odometer của xe</strong>:<br />
+   - So sánh <code>so_km_luc_yeu_cau</code> với số Km hiện tại của xe.<br />
+   - Nếu <code>so_km_luc_yeu_cau &gt; Xe.so_km_ban_dau</code>, hệ thống tự động ghi nhận số Km mới và ngày cập nhật cho xe.<br />
+2. <strong>Khôi phục trạng thái hoạt động của xe</strong>:<br />
+   - Xe tự động chuyển trạng thái kỹ thuật từ <code>SUACHUA</code> / <code>BAOTRI</code> về <code>BINHTHUONG</code>.<br />
+3. <strong>Cập nhật Lịch sử Chi phí Tài sản</strong>:<br />
+   - Lưu trữ tổng tiền thực tế vào lịch sử bảo trì của xe để phục vụ báo cáo TCO (Total Cost of Ownership - Tổng chi phí sở hữu phương tiện).</p>
+<hr />
+<h2>6. THIẾT KẾ CƠ SỞ DỮ LIỆU ĐỀ XUẤT (DATABASE DDL)</h2>
+<p>Dưới đây là mã SQL DDL chuẩn hóa (MySQL / PostgreSQL tương thích) để khởi tạo cấu trúc bảng cho phần mềm mới:</p>
+<pre><code class="language-sql">-- 1. BẢNG DANH MỤC ĐƠN VỊ SỞ HỮU &amp; LOẠI XE
+CREATE TABLE dm_don_vi_so_huu (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ma_don_vi VARCHAR(50) NOT NULL UNIQUE,
+    ten_don_vi VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE dm_loai_xe (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_loai_xe VARCHAR(100) NOT NULL,
+    mo_ta VARCHAR(255)
+);
+
+-- 2. BẢNG HỒ SƠ XE
+CREATE TABLE xe_ho_so (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ma_so VARCHAR(50) NOT NULL UNIQUE,
+    bien_so_xe VARCHAR(20) NOT NULL,
+    ma_bien_so VARCHAR(20) NOT NULL INDEX,
+    hieu_xe VARCHAR(100) NOT NULL,
+    id_loai_xe INT NOT NULL,
+    id_don_vi_so_huu INT NOT NULL,
+    so_khung VARCHAR(50),
+    so_may VARCHAR(50),
+    mau_sac VARCHAR(50),
+    nam_san_xuat INT,
+    nam_mua INT,
+    so_km_ban_dau DECIMAL(12,2) DEFAULT 0,
+    ngay_cap_nhat_km DATE,
+    id_tai_xe INT,
+    tinh_trang ENUM('BINHTHUONG', 'HUHONG', 'SUACHUA', 'BAOTRI') DEFAULT 'BINHTHUONG',
+    so_tien DECIMAL(15,2) DEFAULT 0,
+    nha_cung_cap VARCHAR(255),
+    so_hoa_don VARCHAR(100),
+    so_hop_dong VARCHAR(100),
+    imei_gps VARCHAR(50) UNIQUE,
+    qr_code_path VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_xe_loai FOREIGN KEY (id_loai_xe) REFERENCES dm_loai_xe(id),
+    CONSTRAINT fk_xe_donvi FOREIGN KEY (id_don_vi_so_huu) REFERENCES dm_don_vi_so_huu(id)
+);
+
+-- 3. BẢNG CẤU HÌNH LOẠI GIẤY TỜ &amp; GIẤY TỜ XE
+CREATE TABLE xe_loai_giay_to (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_loai VARCHAR(255) NOT NULL,
+    la_bat_buoc TINYINT(1) DEFAULT 1,
+    check_het_han TINYINT(1) DEFAULT 1,
+    so_ngay_bao_truoc INT DEFAULT 30
+);
+
+CREATE TABLE xe_giay_to (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_xe INT NOT NULL,
+    id_loai_giay_to INT NOT NULL,
+    so_giay_to VARCHAR(100),
+    ngay_bat_dau DATE,
+    ngay_ket_thuc DATE,
+    tep_dinh_kem VARCHAR(500),
+    ghi_chu TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_gt_xe FOREIGN KEY (id_xe) REFERENCES xe_ho_so(id) ON DELETE CASCADE,
+    CONSTRAINT fk_gt_loai FOREIGN KEY (id_loai_giay_to) REFERENCES xe_loai_giay_to(id)
+);
+
+-- 4. BẢNG ĐỊNH VỊ GPS VÀ VÙNG GEOFENCE
+CREATE TABLE xe_vi_tri_gps (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    imei VARCHAR(50) NOT NULL INDEX,
+    latitude DECIMAL(10,7) NOT NULL,
+    longitude DECIMAL(10,7) NOT NULL,
+    speed DECIMAL(6,2) DEFAULT 0,
+    rotation INT DEFAULT 0,
+    acc TINYINT(1) DEFAULT 0,
+    signal_quality INT DEFAULT 0,
+    time_record DATETIME NOT NULL INDEX
+);
+
+CREATE TABLE xe_vung_gioi_han (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ten_vung VARCHAR(255) NOT NULL,
+    mo_ta TEXT,
+    toa_do_polygon JSON NOT NULL, -- Định dạng: [[lat, lng], [lat, lng], ...]
+    trang_thai TINYINT(1) DEFAULT 1
+);
+
+-- 5. BẢNG PHIẾU ĐỀ NGHỊ SỬA CHỮA / BẢO DƯỠNG
+CREATE TABLE xe_phieu_de_nghi (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    so_phieu VARCHAR(50) NOT NULL UNIQUE,
+    id_xe INT NOT NULL,
+    nguoi_de_nghi INT NOT NULL,
+    ngay_de_nghi DATE NOT NULL,
+    loai_yeu_cau ENUM('BAO_DUONG', 'SUA_CHUA', 'LAP_DAT', 'BAO_HIEM', 'DANG_KIEM', 'BAO_HANH') NOT NULL,
+    so_km_luc_yeu_cau DECIMAL(12,2) NOT NULL,
+    so_km_truoc DECIMAL(12,2) DEFAULT 0,
+    noi_dung_de_nghi TEXT NOT NULL,
+    id_don_vi_thuc_hien INT,
+    ngay_bat_dau DATE,
+    ngay_hoan_thanh DATE,
+    tong_tien_du_kien DECIMAL(15,2) DEFAULT 0,
+    tong_tien_thuc_te DECIMAL(15,2) DEFAULT 0,
+    trang_thai ENUM('NHAP', 'CHO_DUYET', 'DA_DUYET', 'KHONG_DUYET', 'DANG_SUA', 'HOAN_THANH') DEFAULT 'NHAP',
+    ly_do_tu_choi TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pdn_xe FOREIGN KEY (id_xe) REFERENCES xe_ho_so(id)
+);
+
+CREATE TABLE xe_phieu_chi_tiet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_phieu_de_nghi INT NOT NULL,
+    ten_hang_muc VARCHAR(255) NOT NULL,
+    so_luong DECIMAL(10,2) DEFAULT 1,
+    don_vi_tinh VARCHAR(50),
+    don_gia_du_kien DECIMAL(15,2) DEFAULT 0,
+    don_gia_thuc_te DECIMAL(15,2) DEFAULT 0,
+    thanh_tien DECIMAL(15,2) DEFAULT 0,
+    ghi_chu VARCHAR(255),
+    CONSTRAINT fk_pct_phieu FOREIGN KEY (id_phieu_de_nghi) REFERENCES xe_phieu_de_nghi(id) ON DELETE CASCADE
+);
+</code></pre>
+<hr />
+<h2>7. BÁO CÁO &amp; DASHBOARD ĐỀ XUẤT CHO HỆ THỐNG MỚI</h2>
+<ol>
+<li><strong>Dashboard Tổng quan Đội xe</strong>:<br />
+   - Thống kê tỷ lệ tình trạng kỹ thuật: Bình thường / Đang sửa chữa / Bảo dưỡng.<br />
+   - Widget cảnh báo giấy tờ: Số lượng xe đã hết hạn (Đỏ), sắp hết hạn trong 30 ngày (Vàng), thiếu giấy tờ (Xám).<br />
+   - Widget đội xe thời gian thực: Số xe đang di chuyển, số xe đang đỗ tắt máy, số xe mất tín hiệu.</li>
+<li><strong>Báo cáo Lịch sử Bảo trì &amp; Chi phí xe</strong>:<br />
+   - Thống kê tổng chi phí bảo dưỡng, sửa chữa phát sinh theo từng xe / đơn vị trong khoảng thời gian.<br />
+   - Thống kê số Km hoạt động giữa các lần bảo dưỡng.</li>
+<li><strong>Báo cáo Giám sát Vi phạm Vùng</strong>:<br />
+   - Lịch sử các lần xe di chuyển ra ngoài vùng Geofence được cấp phép.</li>
+</ol>
+</body>
+</html>

@@ -7,7 +7,13 @@ use app\widgets\KhoDisplayWidget;
 use app\custom\CustomFunc;
 use app\modules\taisan\models\TaiSan;
 use app\widgets\CardWidget;
+use cangak\ajaxcrud\CrudAsset;
+use yii\bootstrap5\Modal;
 use yii\helpers\Html;
+
+if (!Yii::$app->request->isAjax) {
+    CrudAsset::register($this);
+}
 
 /* @var $this yii\web\View */
 /* @var $model app\models\HvHocVien */
@@ -28,34 +34,49 @@ use yii\helpers\Html;
                         <p><strong>Mã tài sản:</strong> <?= $model->ma_tai_san ?></p>
                         <p><strong>Tên tài sản:</strong> <?= $model->ten_tai_san ?></p>
                         <p>
-                            <strong>Loại tài sản:</strong> <?= $model->loaiTaiSan->ten ?>
+                            <strong>Loại tài sản:</strong> <?= $model->loaiTaiSan ? Html::encode($model->loaiTaiSan->ten) : '' ?>
                         </p>
                         <p>
-                            <strong>Danh mục tài sản:</strong> <?= $model->danhMuc->ten ?>
+                            <strong>Danh mục tài sản:</strong> <?= $model->danhMuc ? Html::encode($model->danhMuc->ten) : '' ?>
                         </p>
-                        <p><strong>Model:</strong> <?= $model->model ?></p>
-                        <p><strong>Serial:</strong> <?= $model->serial ?></p>
-                        <p><strong>Trạng thái:</strong> <?= $model->trang_thai ?></p>
-                        <p><strong>Ghi chú:</strong> <?= $model->ghi_chu ?></p>
+                        <p><strong>Model:</strong> <?= Html::encode($model->model) ?></p>
+                        <p><strong>Serial:</strong> <?= Html::encode($model->serial) ?></p>
+                        <p><strong>Trạng thái:</strong> <?= TaiSan::getTrangThaiBadge($model->trang_thai) ?></p>
+                        <?php if ($model->parent): ?>
+                            <p>
+                                <strong>Thuộc tài sản chính:</strong><br>
+                                <?= Html::a(
+                                    '<i class="fa fa-level-up-alt me-1"></i>' . Html::encode(($model->parent->ma_tai_san ? "[{$model->parent->ma_tai_san}] " : '') . $model->parent->ten_tai_san),
+                                    ['/taisan/tai-san/view', 'id' => $model->parent->id],
+                                    [
+                                        'role' => 'modal-remote-2',
+                                        'class' => 'badge bg-light text-primary border text-decoration-none mt-1',
+                                        'style' => 'float: none !important; display: inline-block !important; white-space: normal; text-align: left;',
+                                    ]
+                                ) ?>
+                            </p>
+                        <?php endif; ?>
+                        <?php if ($model->isFromXe()): ?>
+                            <p>
+                                <strong>Liên kết nguồn:</strong>
+                                <span class="badge bg-primary">Xe (QL Xe #<?= (int)$model->ref_id ?>)</span>
+                                <br>
+                                <?= Html::a(
+                                    '<i class="fa fa-car me-1"></i> Mở hồ sơ Xe',
+                                    ['/thuexe/xe/view', 'id' => $model->ref_id],
+                                    [
+                                        'class' => 'btn btn-xs btn-outline-primary mt-1',
+                                        'style' => 'float: none !important; display: inline-block !important;',
+                                        'target' => '_blank',
+                                    ]
+                                ) ?>
+                            </p>
+                        <?php endif; ?>
+                        <p><strong>Ghi chú:</strong> <?= nl2br(Html::encode($model->ghi_chu)) ?></p>
                     </div>
                 </div>
             </div>
-            <div class="card custom-card">
-                <div class="card-header custom-card-header rounded-bottom-0">
-                    <div>
-                        <h6 class="card-title mb-0 " style="color: red;">Thông tin sử dụng: </h6>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="skill-tags">
-                        <p><strong>Mục đích sử dụng :</strong> <?= $model->muc_dich_su_dung ?></p>
-                        <p><strong>Ngày đưa vào sử dụng: </strong><?= CustomFunc::convertYMDToDMY($model->ngay_dua_vao_su_dung) ?></p>
-                        <p><strong>Người chịu trách nhiệm:</strong> <?= $model->nguoiChiuTrachNhiem ? $model->nguoiChiuTrachNhiem->ho_ten : '' ?></p>
-                        <p><strong>Phòng ban:</strong> <?= $model->phongBan ? $model->phongBan->ten_phong_ban : '' ?></p>
-                        <p><strong>Vị trí:</strong> <?= $model->vi_tri_id ?></p>
-                    </div>
-                </div>
-            </div>
+
         </div>
         <div class="col-xl-9 col-md-12">
             <div class="card custom-card">
@@ -107,12 +128,12 @@ use yii\helpers\Html;
                                         <div class="card-body">
                                             <div class="skill-tags">
                                                 <p><strong>Nhà cung cấp :</strong> <?= $model->nhaCungCap ? $model->nhaCungCap->ten : '' ?></p>
-                                                <p><strong>Số tiền: </strong> <?= number_format($model->so_tien) ?></p>
-                                                <p><strong>Số hóa đơn:</strong> <?= $model->so_hoa_don ?></p>
-                                                <p><strong>Số hợp đồng:</strong> <?= $model->so_hop_dong ?></p>
+                                                <p><strong>Số tiền: </strong> <?= $model->so_tien !== null ? number_format((float)$model->so_tien) : '' ?></p>
+                                                <p><strong>Số hóa đơn:</strong> <?= Html::encode($model->so_hoa_don) ?></p>
+                                                <p><strong>Số hợp đồng:</strong> <?= Html::encode($model->so_hop_dong) ?></p>
                                                 <p><strong>Ngày mua: </strong><?= CustomFunc::convertYMDToDMY($model->ngay_mua) ?></p>
                                                 <p><strong>Thời hạn bảo hành: </strong><?= CustomFunc::convertYMDToDMY($model->thoi_han_bao_hanh) ?></p>
-                                                <p><strong>Ghi chú bảo hành: </strong><?= CustomFunc::convertYMDToDMY($model->ghi_chu_bao_hanh) ?></p>
+                                                <p><strong>Ghi chú bảo hành: </strong><?= nl2br(Html::encode($model->ghi_chu_bao_hanh)) ?></p>
                                             </div>
                                         </div>
                                     </div>
@@ -169,6 +190,14 @@ use yii\helpers\Html;
 
                             <!-- Nội dung Tài liệu khóa học -->
                             <div class="tab-pane fade show active" id="add-document" role="tabpanel" aria-labelledby="add-document-tab">
+
+                                <div class="col-xl-12 col-md-12">
+                                    <?= $this->render('_view_chi_tiet', ['model' => $model]) ?>
+                                </div>
+
+                                <div class="col-xl-12 col-md-12">
+                                    <?= $this->render('_view_tai_san_con', ['model' => $model]) ?>
+                                </div>
 
                                 <div class="col-xl-12 col-md-12">
                                     <div class="card custom-card">
@@ -321,3 +350,113 @@ use yii\helpers\Html;
     </div>
 
 </div>
+
+<?php if (!Yii::$app->request->isAjax): ?>
+    <?php Modal::begin([
+        'options' => [
+            'id' => 'ajaxCrudModal2',
+            'tabindex' => false,
+        ],
+        'closeButton' => ['label' => '<span aria-hidden=\'true\'>×</span>'],
+        'id' => 'ajaxCrudModal2',
+        'footer' => '',
+        'size' => Modal::SIZE_LARGE,
+    ]) ?>
+    <?php Modal::end(); ?>
+<?php endif; ?>
+
+<script>
+    (function() {
+        function reloadTaiSanChiTiet() {
+            var $wrapper = $('#tai-san-chi-tiet-wrapper');
+            if (!$wrapper.length) return;
+            var url = $wrapper.data('list-url');
+            if (!url) return;
+            $.get(url, function(html) {
+                $wrapper.replaceWith(html);
+            });
+        }
+
+        function reloadTaiSanChildren() {
+            var $wrapper = $('#tai-san-children-wrapper');
+            if (!$wrapper.length) return;
+            var url = $wrapper.data('list-url');
+            if (!url) return;
+            $.get(url, function(html) {
+                $wrapper.replaceWith(html);
+            });
+            if ($('#crud-datatable-pjax').length && $.pjax) {
+                $.pjax.reload({ container: '#crud-datatable-pjax', async: false });
+            }
+        }
+
+        // Gỡ liên kết tài sản con khỏi tài sản cha
+        $(document).off('click.tsDetachChild', '.btn-detach-child-ts').on('click.tsDetachChild', '.btn-detach-child-ts', function(e) {
+            e.preventDefault();
+            var url = $(this).data('url');
+            if (!url) return;
+            if (!confirm('Bạn có chắc chắn muốn gỡ liên kết tài sản thành phần này? (Tài sản vẫn tồn tại độc lập, không bị xóa)')) {
+                return;
+            }
+            $.ajax({
+                url: url,
+                type: 'POST',
+                dataType: 'json',
+                success: function() {
+                    reloadTaiSanChildren();
+                },
+                error: function() {
+                    alert('Không thể gỡ liên kết tài sản. Vui lòng thử lại.');
+                }
+            });
+        });
+
+        // Xóa trực tiếp từng dòng chi tiết tài sản
+        $(document).off('click.tsctDelete', '.btn-delete-tsct-item').on('click.tsctDelete', '.btn-delete-tsct-item', function(e) {
+            e.preventDefault();
+            var url = $(this).data('url');
+            if (!url) return;
+            if (!confirm('Bạn có chắc chắn muốn xóa chi tiết này không?')) {
+                return;
+            }
+            $.ajax({
+                url: url,
+                type: 'POST',
+                dataType: 'json',
+                success: function() {
+                    reloadTaiSanChiTiet();
+                },
+                error: function() {
+                    alert('Không thể xóa chi tiết này. Vui lòng thử lại.');
+                }
+            });
+        });
+
+        // Tự động reload danh sách chi tiết hoặc tài sản con sau khi Thêm / Sửa trên modal #ajaxCrudModal2
+        $(document).off('ajaxComplete.tsctReload').on('ajaxComplete.tsctReload', function(event, xhr, settings) {
+            if (!settings || !settings.url) return;
+            if (settings.type && settings.type.toUpperCase() === 'POST' && xhr.responseJSON && xhr.responseJSON.forceClose) {
+                if (settings.url.indexOf('tai-san-chi-tiet/create') !== -1 || settings.url.indexOf('tai-san-chi-tiet/update') !== -1) {
+                    reloadTaiSanChiTiet();
+                } else if (settings.url.indexOf('tai-san/attach-children') !== -1 || settings.url.indexOf('from_view=1') !== -1) {
+                    reloadTaiSanChildren();
+                }
+            }
+        });
+
+        // Giữ trạng thái scroll của modal cha (#ajaxCrudModal) sau khi đóng modal con (#ajaxCrudModal2)
+        $(document).off('hidden.bs.modal.keepParentScroll', '#ajaxCrudModal2')
+            .on('hidden.bs.modal.keepParentScroll', '#ajaxCrudModal2', function() {
+                if ($('#ajaxCrudModal').hasClass('show')) {
+                    $('body').addClass('modal-open').css('overflow', 'hidden');
+                    $('#ajaxCrudModal').css('overflow-y', 'auto');
+                }
+            });
+    })();
+</script>
+
+<style>
+    #ajaxCrudModal2 {
+        z-index: 1065 !important;
+    }
+</style>

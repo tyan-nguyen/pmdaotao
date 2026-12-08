@@ -66,6 +66,8 @@ $tongCanhBaoGiayTo = $thongKeHanGiayTo['tong'];
 							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/taisan/chi-tiet/index?menu=taisanc') ?>" class="slide-item" data-menu="taisanc"><i class="fe fe-file-text"></i> Chi tiết</a>
 							</li>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/vi-tri/index?menu=taisanvt') ?>" class="slide-item" data-menu="taisanvt"><i class="fe fe-map-pin"></i> Danh mục vị trí</a>
+							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/loai-giay-to/index?menu=taisand') ?>" class="slide-item" data-menu="taisand"><i class="fe fe-file-text"></i> Loại giấy tờ xe</a>
 							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/don-vi-so-huu/index?menu=taisane') ?>" class="slide-item" data-menu="taisane"><i class="fe fe-file-text"></i> Đơn vị sở hữu xe</a>

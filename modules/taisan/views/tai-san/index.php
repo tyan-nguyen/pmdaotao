@@ -110,6 +110,16 @@ Yii::$app->params['showView'] = true;
                         )
                         .
                         Html::a(
+                            '<i class="fas fa fa-car" aria-hidden="true"></i> Đồng bộ Xe (QL Xe)',
+                            'javascript:void(0)',
+                            [
+                                'class' => 'dropdown-item text-primary btn-sync-xe-taisan',
+                                'data-url' => Url::to(['sync-xe']),
+                                'title' => 'Đồng bộ danh sách xe từ Quản lý Xe sang Tài sản',
+                            ]
+                        )
+                        .
+                        Html::a(
                             '<i class="fas fa fa-trash" aria-hidden="true"></i>&nbsp; Xóa đã chọn',
                             ["bulkdelete"],
                             [
@@ -171,7 +181,7 @@ Yii::$app->params['showView'] = true;
         'id' => 'ajaxCrudModal2',
         'tabindex' => false // important for Select2 to work properly
     ],
-    // 'dialogOptions'=>['class'=>'modal-lg'],
+    'dialogOptions' => ['class' => 'modal-xl modal-xxl'],
     'closeButton' => ['label' => '<span aria-hidden=\'true\'>×</span>'],
     'id' => 'ajaxCrudModal2',
     'footer' => '', // always need it for jquery plugin
@@ -211,6 +221,45 @@ $js = <<<JS
     $(document).on('pjax:complete', function() {
         addDoubleScroll();
     });
+
+    // Đồng bộ danh sách xe từ ptx_xe sang cp_tai_san
+    $(document).off('click.syncXeTs', '.btn-sync-xe-taisan').on('click.syncXeTs', '.btn-sync-xe-taisan', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        if (!url) return;
+        if (!confirm('Bạn có muốn đồng bộ toàn bộ xe từ Quản lý Xe sang Tài sản? (Không ảnh hưởng dữ liệu bên Quản lý Xe)')) {
+            return;
+        }
+        $.ajax({
+            url: url,
+            type: 'POST',
+            dataType: 'json',
+            success: function(res) {
+                if (res && res.tcontent) {
+                    if (typeof showNotif === 'function') {
+                        showNotif(res.tcontent);
+                    } else {
+                        alert(res.tcontent);
+                    }
+                }
+                if ($('#crud-datatable-pjax').length && $.pjax) {
+                    $.pjax.reload({ container: '#crud-datatable-pjax' });
+                }
+            },
+            error: function() {
+                alert('Có lỗi xảy ra khi đồng bộ xe.');
+            }
+        });
+    });
+
+    // Giữ trạng thái scroll của modal cha (#ajaxCrudModal) sau khi đóng modal con (#ajaxCrudModal2)
+    $(document).off('hidden.bs.modal.keepParentScroll', '#ajaxCrudModal2')
+        .on('hidden.bs.modal.keepParentScroll', '#ajaxCrudModal2', function() {
+            if ($('#ajaxCrudModal').hasClass('show')) {
+                $('body').addClass('modal-open').css('overflow', 'hidden');
+                $('#ajaxCrudModal').css('overflow-y', 'auto');
+            }
+        });
 JS;
 $this->registerJs($js);
 ?>

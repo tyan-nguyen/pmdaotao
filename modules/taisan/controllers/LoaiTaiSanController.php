@@ -108,16 +108,32 @@ class LoaiTaiSanController extends Controller
                         Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
 
                 ];
-            } else if ($model->load($request->post()) && $model->save()) {
-                return [
-                    'forceReload' => '#crud-datatable-pjax',
-                    'title' => "Thêm mới loại tài sản",
-                    'content' => '<span class="text-success">Thêm mới thành công</span>',
-                    'tcontent' => 'Thêm mới thành công!',
-                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
-                        Html::a('Tiếp tục thêm', ['create'], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+            } else if ($model->load($request->post())) {
+                $transaction = Yii::$app->db->beginTransaction();
+                if ($model->save()) {
+                    $model->syncLoaiChiTiet();
+                    $transaction->commit();
+                    return [
+                        'forceReload' => '#crud-datatable-pjax',
+                        'title' => "Thêm mới loại tài sản",
+                        'content' => '<span class="text-success">Thêm mới thành công</span>',
+                        'tcontent' => 'Thêm mới thành công!',
+                        'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
+                            Html::a('Tiếp tục thêm', ['create'], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
 
-                ];
+                    ];
+                } else {
+                    $transaction->rollBack();
+                    return [
+                        'title' => "Thêm mới loại tài sản",
+                        'content' => $this->renderAjax('create', [
+                            'model' => $model,
+                        ]),
+                        'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
+                            Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
+
+                    ];
+                }
             } else {
                 return [
                     'title' => "Thêm mới loại tài sản",
@@ -161,6 +177,7 @@ class LoaiTaiSanController extends Controller
             */
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isGet) {
+                $model->loadLoaiChiTietIds();
                 return [
                     'title' => "Cập nhật loại tài sản",
                     'content' => $this->renderAjax('update', [
@@ -169,20 +186,35 @@ class LoaiTaiSanController extends Controller
                     'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
                         Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $model->save()) {
-                if (Yii::$app->params['showView']) {
+            } else if ($model->load($request->post())) {
+                $transaction = Yii::$app->db->beginTransaction();
+                if ($model->save()) {
+                    $model->syncLoaiChiTiet();
+                    $transaction->commit();
+                    if (Yii::$app->params['showView']) {
+                        return [
+                            'forceReload' => '#crud-datatable-pjax',
+                            'title' => "Loại tài sản",
+                            'content' => $this->renderAjax('view', [
+                                'model' => $model,
+                            ]),
+                            'tcontent' => 'Cập nhật thành công!',
+                            'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
+                                Html::a('Sửa', ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+                        ];
+                    } else {
+                        return ['forceClose' => true, 'forceReload' => '#crud-datatable-pjax', 'tcontent' => 'Cập nhật thành công!',];
+                    }
+                } else {
+                    $transaction->rollBack();
                     return [
-                        'forceReload' => '#crud-datatable-pjax',
-                        'title' => "Loại tài sản",
-                        'content' => $this->renderAjax('view', [
+                        'title' => "Cập nhật loại tài sản",
+                        'content' => $this->renderAjax('update', [
                             'model' => $model,
                         ]),
-                        'tcontent' => 'Cập nhật thành công!',
                         'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
-                            Html::a('Sửa', ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+                            Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
                     ];
-                } else {
-                    return ['forceClose' => true, 'forceReload' => '#crud-datatable-pjax', 'tcontent' => 'Cập nhật thành công!',];
                 }
             } else {
                 return [

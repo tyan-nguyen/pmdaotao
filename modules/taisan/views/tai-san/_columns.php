@@ -1,6 +1,8 @@
 <?php
 
 use app\custom\CustomFunc;
+use app\modules\taisan\models\TaiSan;
+use yii\helpers\Html;
 use yii\helpers\Url;
 
 return [
@@ -26,6 +28,9 @@ return [
         'visibleButtons' => [
             'view' => function ($model, $key, $index) {
                 return Yii::$app->params['showView'];
+            },
+            'delete' => function ($model, $key, $index) {
+                return !$model->isFromXe();
             },
         ],
         'viewOptions' => [
@@ -69,8 +74,12 @@ return [
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'trang_thai',
-        'headerOptions' => ['style' => 'width:100px;'],
-        'contentOptions' => ['style' => 'min-width:100px;'],
+        'format' => 'raw',
+        'value' => function ($model) {
+            return TaiSan::getTrangThaiBadge($model->trang_thai);
+        },
+        'headerOptions' => ['style' => 'width:120px;'],
+        'contentOptions' => ['style' => 'min-width:120px;text-align:center'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
@@ -87,8 +96,24 @@ return [
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'ten_tai_san',
-        'headerOptions' => ['style' => 'width:200px;'],
-        'contentOptions' => ['style' => 'min-width:200px;'],
+        'format' => 'raw',
+        'value' => function ($model) {
+            $html = /* '<span class="fw-semibold">' .  */ Html::encode($model->ten_tai_san) /* . '</span>' */;
+            /* if ($model->isFromXe()) {
+                $html .= ' <span class="badge bg-primary ms-1"><i class="fa fa-car me-1"></i>QL Xe</span>';
+            } */
+            $childCount = count($model->children);
+            if ($childCount > 0) {
+                $html .= ' <span class="badge bg-info text-dark ms-1"><i class="fa fa-sitemap me-1"></i>' . $childCount . ' thành phần</span>';
+            }
+            if ($model->parent) {
+                $parentLabel = ($model->parent->ma_tai_san ? "[{$model->parent->ma_tai_san}] " : '') . $model->parent->ten_tai_san;
+                $html .= '<div class="small text-muted mt-1"><i class="fa fa-level-up-alt me-1"></i>Thuộc: <strong>' . Html::encode($parentLabel) . '</strong></div>';
+            }
+            return $html;
+        },
+        'headerOptions' => ['style' => 'width:240px;'],
+        'contentOptions' => ['style' => 'min-width:240px;'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
@@ -175,13 +200,36 @@ return [
     // 'class'=>'\kartik\grid\DataColumn',
     // 'attribute'=>'ghi_chu_bao_hanh',
     // ],
-    /* [
+    [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'vi_tri_id',
+        'format' => 'raw',
         'value' => function ($model) {
-            return $model->viTri->ten;
-        }
-    ], */
+            $tenViTri = $model->getTenViTriHienThiView();
+            /* if ($tenViTri === '') {
+                return '';
+            } */
+            $html = Html::encode($tenViTri);
+            if ($tenViTri === '') {
+                $coords = $model->getToaDoCoords();
+                if ($coords !== null) {
+                    $html .= ' ' . Html::a(
+                        '<i class="fa fa-map-marked-alt text-danger"></i>',
+                        ['/taisan/tai-san/xem-ban-do-vi-tri', 'id' => $model->id],
+                        [
+                            'role' => 'modal-remote-2',
+                            'class' => 'btn btn-xs btn-outline-danger py-0 px-1 ms-1',
+                            'title' => 'Xem tọa độ (' . $coords['raw'] . ') trên bản đồ Google',
+                            'data-bs-toggle' => 'tooltip',
+                        ]
+                    );
+                }
+            }
+            return $html;
+        },
+        'headerOptions' => ['style' => 'width:180px;text-align:center'],
+        'contentOptions' => ['style' => 'min-width:180px;text-align:center'],
+    ],
 
     // [
     // 'class'=>'\kartik\grid\DataColumn',
