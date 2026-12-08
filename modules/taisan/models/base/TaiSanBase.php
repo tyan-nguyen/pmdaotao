@@ -4,6 +4,7 @@ namespace app\modules\taisan\models\base;
 
 use app\custom\CustomFunc;
 use app\models\CpTaiSan;
+use app\modules\kholuutru\models\File;
 use app\modules\nhanvien\models\NhanVien;
 use app\modules\nhanvien\models\PhongBan;
 use app\modules\taisan\models\DanhMucTaiSan;
@@ -762,5 +763,285 @@ class TaiSanBase extends CpTaiSan
         }
 
         return $stats;
+    }
+
+    /**
+     * Copy tài sản hiện tại thành 1 tài sản mới (copy lẻ).
+     *
+     * @param array $options
+     * @return array ['model' => TaiSan, 'models' => TaiSan[], 'stats' => array]
+     * @throws \Throwable
+     */
+    public function copyAsset(array $options = [])
+    {
+        return $this->copyAssets(array_merge($options, ['so_luong' => 1]));
+    }
+
+    /**
+     * Copy tài sản hiện tại thành 1 hoặc nhiều bản sao trong cùng 1 transaction, hỗ trợ tùy chọn:
+     * - ma_tai_san: Mã tài sản bản sao 1 (để trống sẽ tự sinh); bản 2 trở đi = <ma_1>-copy2, -copy3...
+     * - ten_tai_san: Tên tài sản mới dùng chung cho các bản sao (để trống giữ nguyên tên nguồn)
+     * - so_luong: Số lượng bản copy (mặc định 1, tối đa 100)
+     * - copy_chi_tiet: Copy thông số / chi tiết tài sản (cp_tai_san_chi_tiet)
+     * - copy_children: Copy đệ quy tài sản thành phần (con)
+     * - copy_files: Copy file / hình ảnh đính kèm (kho_file + file vật lý)
+     *
+     * @param array $options
+     * @return array ['model' => TaiSan, 'models' => TaiSan[], 'stats' => ['assets' => int, 'chi_tiet' => int, 'children' => int, 'files' => int]]
+     * @throws \Throwable
+     */
+    public function copyAssets(array $options = [])
+    {
+        $soLuong = isset($options['so_luong']) ? (int)$options['so_luong'] : 1;
+        if ($soLuong < 1 || $soLuong > 100) {
+            throw new \InvalidArgumentException('Số lượng bản copy phải từ 1 đến 100.');
+        }
+
+        $copyChiTiet = !empty($options['copy_chi_tiet']);
+        $copyChildren = !empty($options['copy_children']);
+        $copyFiles = !empty($options['copy_files']);
+        $customName = isset($options['ten_tai_san']) ? trim((string)$options['ten_tai_san']) : '';
+        $baseMa = isset($options['ma_tai_san']) ? trim((string)$options['ma_tai_san']) : '';
+        if ($baseMa === '') {
+            $baseMa = self::generateMaTaiSan();
+        }
+
+        $plannedCodes = [];
+        for ($i = 1; $i <= $soLuong; $i++) {
+            $code = ($i === 1) ? $baseMa : ($baseMa . '-copy' . $i);
+            if (mb_strlen($code, 'UTF-8') > 100) {
+                throw new \InvalidArgumentException('Mã tài sản "' . $code . '" vượt quá 100 ký tự cho phép.');
+            }
+            $plannedCodes[] = $code;
+        }
+
+        $existingCodes = TaiSan::find()
+            ->select('ma_tai_san')
+            ->where(['ma_tai_san' => $plannedCodes])
+            ->column();
+        if (!empty($existingCodes)) {
+            throw new \RuntimeException('Mã tài sản đã tồn tại trong hệ thống: ' . implode(', ', $existingCodes) . '. Vui lòng nhập mã khác.');
+        }
+
+        $transaction = Yii::$app->db->beginTransaction();
+        $createdPhysicalFiles = [];
+        $stats = [
+            'assets' => 0,
+            'chi_tiet' => 0,
+            'children' => 0,
+            'files' => 0,
+        ];
+
+        try {
+            $models = [];
+            foreach ($plannedCodes as $targetMa) {
+                $visited = [];
+                $models[] = $this->cloneSingleNode(
+                    $this,
+                    $this->parent_id,
+                    true,
+                    $customName,
+                    $targetMa,
+                    $copyChiTiet,
+                    $copyChildren,
+                    $copyFiles,
+                    $visited,
+                    $createdPhysicalFiles,
+                    $stats
+                );
+            }
+
+            $transaction->commit();
+
+            return [
+                'model' => $models[0],
+                'models' => $models,
+                'stats' => $stats,
+            ];
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            foreach ($createdPhysicalFiles as $filePath) {
+                if (is_string($filePath) && $filePath !== '' && file_exists($filePath)) {
+                    @unlink($filePath);
+                }
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Nhân bản 1 node tài sản và (tùy chọn) chi tiết, file đính kèm, tài sản con đệ quy.
+     *
+     * @param TaiSanBase $source
+     * @param int|null $targetParentId
+     * @param bool $isRoot
+     * @param string $customRootName
+     * @param string $customRootMa
+     * @param bool $copyChiTiet
+     * @param bool $copyChildren
+     * @param bool $copyFiles
+     * @param array $visited
+     * @param array $createdPhysicalFiles
+     * @param array $stats
+     * @return TaiSan
+     */
+    protected function cloneSingleNode(
+        self $source,
+        $targetParentId,
+        $isRoot,
+        $customRootName,
+        $customRootMa,
+        $copyChiTiet,
+        $copyChildren,
+        $copyFiles,
+        array &$visited,
+        array &$createdPhysicalFiles,
+        array &$stats
+    ) {
+        $sourceId = (int)$source->id;
+        if (isset($visited[$sourceId])) {
+            throw new \RuntimeException('Phát hiện vòng lặp trong cây tài sản thành phần (ID #' . $sourceId . ').');
+        }
+        $visited[$sourceId] = true;
+
+        $new = new TaiSan();
+        $new->parent_id = $targetParentId;
+        $new->ten_tai_san = ($isRoot && $customRootName !== '') ? $customRootName : $source->ten_tai_san;
+        $new->loai_tai_san_id = $source->loai_tai_san_id;
+        $new->danh_muc_id = $source->danh_muc_id;
+        $new->model = $source->model;
+        $new->serial = $source->serial;
+        $new->so_tien = $source->so_tien;
+        $new->nha_cung_cap_id = $source->nha_cung_cap_id;
+        $new->so_hoa_don = $source->so_hoa_don;
+        $new->so_hop_dong = $source->so_hop_dong;
+        $new->ngay_mua = $source->ngay_mua;
+        $new->thoi_han_bao_hanh = $source->thoi_han_bao_hanh;
+        $new->ghi_chu_bao_hanh = $source->ghi_chu_bao_hanh;
+        $new->vi_tri_id = $source->vi_tri_id;
+        $new->toa_do = $source->toa_do;
+        $new->phong_ban_id = $source->phong_ban_id;
+        $new->nguoi_chiu_trach_nhiem_id = $source->nguoi_chiu_trach_nhiem_id;
+        $new->muc_dich_su_dung = $source->muc_dich_su_dung;
+        $new->ngay_dua_vao_su_dung = $source->ngay_dua_vao_su_dung;
+        $new->trang_thai = $source->trang_thai;
+        $new->ghi_chu = $source->ghi_chu;
+
+        // Luôn tạo Code (autoid) mới, gán Mã tài sản theo cấu hình copy và tách khỏi nguồn đồng bộ (vd: PTX_XE)
+        $new->autoid = self::generateCode();
+        $new->ma_tai_san = ($isRoot && $customRootMa !== '') ? $customRootMa : self::generateMaTaiSan();
+        $new->nguon_du_lieu = null;
+        $new->ref_id = null;
+
+        if (!$new->save()) {
+            throw new \RuntimeException('Không thể lưu bản sao tài sản "' . $new->ten_tai_san . '": ' . implode('; ', $new->getFirstErrors()));
+        }
+
+        // Theo dõi file QR vừa sinh để dọn dẹp nếu transaction rollback
+        $qrPath = Yii::getAlias('@webroot') . self::QR_FOLDER . $new->autoid . '.png';
+        if (file_exists($qrPath)) {
+            $createdPhysicalFiles[] = $qrPath;
+        }
+
+        $stats['assets']++;
+        if (!$isRoot) {
+            $stats['children']++;
+        }
+
+        if ($copyChiTiet) {
+            $chiTiets = TaiSanChiTiet::find()
+                ->where(['tai_san_id' => $sourceId])
+                ->orderBy(['id' => SORT_ASC])
+                ->all();
+            foreach ($chiTiets as $ct) {
+                $ctNew = new TaiSanChiTiet();
+                $ctNew->tai_san_id = $new->id;
+                $ctNew->chi_tiet_id = $ct->chi_tiet_id;
+                $ctNew->gia_tri = $ct->gia_tri;
+                $ctNew->so_luong = $ct->so_luong;
+                $ctNew->don_vi_tinh = $ct->don_vi_tinh;
+                $ctNew->ghi_chu = $ct->ghi_chu;
+                if (!$ctNew->save()) {
+                    throw new \RuntimeException('Không thể copy thông số chi tiết: ' . implode('; ', $ctNew->getFirstErrors()));
+                }
+                $stats['chi_tiet']++;
+            }
+        }
+
+        if ($copyFiles) {
+            $this->copyFilesTo($sourceId, (int)$new->id, $createdPhysicalFiles, $stats);
+        }
+
+        if ($copyChildren) {
+            $children = TaiSan::find()
+                ->where(['parent_id' => $sourceId])
+                ->orderBy(['id' => SORT_ASC])
+                ->all();
+            foreach ($children as $child) {
+                $this->cloneSingleNode(
+                    $child,
+                    (int)$new->id,
+                    false,
+                    '',
+                    '',
+                    $copyChiTiet,
+                    $copyChildren,
+                    $copyFiles,
+                    $visited,
+                    $createdPhysicalFiles,
+                    $stats
+                );
+            }
+        }
+
+        return $new;
+    }
+
+    /**
+     * Copy toàn bộ bản ghi kho_file và file vật lý đính kèm từ $sourceId sang $targetId.
+     *
+     * @param int $sourceId
+     * @param int $targetId
+     * @param array $createdPhysicalFiles
+     * @param array $stats
+     */
+    protected function copyFilesTo($sourceId, $targetId, array &$createdPhysicalFiles, array &$stats)
+    {
+        $files = File::find()
+            ->where(['doi_tuong' => self::MODEL_ID, 'id_doi_tuong' => (int)$sourceId])
+            ->orderBy(['id' => SORT_ASC])
+            ->all();
+
+        $rootFolder = File::getFolderRootDocument();
+        if (!is_dir($rootFolder)) {
+            @mkdir($rootFolder, 0777, true);
+        }
+
+        foreach ($files as $srcFile) {
+            $newFile = new File();
+            $newFile->loai_file = $srcFile->loai_file;
+            $newFile->file_name = $srcFile->file_name;
+            $newFile->file_type = $srcFile->file_type;
+            $newFile->file_size = $srcFile->file_size;
+            $newFile->file_display_name = $srcFile->file_display_name;
+            $newFile->doi_tuong = self::MODEL_ID;
+            $newFile->id_doi_tuong = (int)$targetId;
+            $newFile->ghi_chu = $srcFile->ghi_chu;
+
+            if (!$newFile->save()) {
+                throw new \RuntimeException('Không thể copy thông tin tệp đính kèm "' . $srcFile->file_display_name . '": ' . implode('; ', $newFile->getFirstErrors()));
+            }
+
+            $srcPath = $rootFolder . $srcFile->getFileSaveName();
+            $dstPath = $rootFolder . $newFile->getFileSaveName();
+            if (file_exists($srcPath) && is_file($srcPath)) {
+                if (!@copy($srcPath, $dstPath)) {
+                    throw new \RuntimeException('Không thể sao chép tệp vật lý "' . $srcFile->file_display_name . '".');
+                }
+                $createdPhysicalFiles[] = $dstPath;
+            }
+
+            $stats['files']++;
+        }
     }
 }

@@ -102,8 +102,12 @@ class FileBase extends \app\models\KhoFile
      */
     public function beforeSave($insert) {
         if ($this->isNewRecord) {
-            $this->nguoi_tao = Yii::$app->user->identity->id;
-            $this->thoi_gian_tao = date('Y-m-d H:i:s');
+            if ($this->nguoi_tao === null && Yii::$app->has('user') && Yii::$app->user->identity) {
+                $this->nguoi_tao = Yii::$app->user->identity->id;
+            }
+            if ($this->thoi_gian_tao === null) {
+                $this->thoi_gian_tao = date('Y-m-d H:i:s');
+            }
         }
         return parent::beforeSave($insert);
     }

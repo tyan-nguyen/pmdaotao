@@ -53,6 +53,10 @@ Yii::$app->params['showView'] = true;
         /* Khi hover, giảm độ dày border để cục kéo "nở" ra */
         border: 1px solid #ffffff;
     }
+
+    #ajaxCrudModal2 {
+        z-index: 1065 !important;
+    }
 </style>
 
 <?php if (Yii::$app->params['showSearch']): ?><div class="card border-default" id="divFilterExtend">

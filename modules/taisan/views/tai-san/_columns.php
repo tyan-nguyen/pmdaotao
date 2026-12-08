@@ -13,7 +13,7 @@ return [
     [
         'class' => 'kartik\grid\ActionColumn',
         'header' => '',
-        'template' => '{view} {update} {delete}',
+        'template' => '{view} {update} {copy} {delete}',
         'dropdown' => true,
         'dropdownOptions' => ['class' => 'float-right'],
         'dropdownButton' => [
@@ -31,6 +31,17 @@ return [
             },
             'delete' => function ($model, $key, $index) {
                 return !$model->isFromXe();
+            },
+        ],
+        'buttons' => [
+            'copy' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-copy text-info me-2"></i>Copy tài sản', $url, [
+                    'class' => 'dropdown-item',
+                    'role' => 'modal-remote',
+                    'title' => 'Copy tài sản',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
             },
         ],
         'viewOptions' => [

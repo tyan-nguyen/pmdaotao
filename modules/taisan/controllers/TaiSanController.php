@@ -3,6 +3,7 @@
 namespace app\modules\taisan\controllers;
 
 use Yii;
+use app\modules\kholuutru\models\File;
 use app\modules\taisan\models\LoaiTaiSan;
 use app\modules\taisan\models\TaiSan;
 use app\modules\taisan\models\TaiSanChiTiet;
@@ -647,6 +648,151 @@ class TaiSanController extends Controller
 
         Yii::$app->session->setFlash('success', $msg);
         return $this->redirect(['index']);
+    }
+
+    /**
+     * Copy tài sản nguồn thành 1 hoặc nhiều tài sản mới với popup tùy chọn
+     * (mã tài sản, tên tài sản, số lượng bản copy, thông số/chi tiết, tài sản thành phần, file/hình ảnh đính kèm).
+     *
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionCopy($id)
+    {
+        $request = Yii::$app->request;
+        $source = $this->findModel($id);
+
+        $chiTietCount = (int)TaiSanChiTiet::find()->where(['tai_san_id' => $source->id])->count();
+        $childrenDirectCount = (int)TaiSan::find()->where(['parent_id' => $source->id])->count();
+        $childrenTotalCount = count(TaiSan::getDescendantIds($source->id));
+        $filesCount = (int)File::find()->where(['doi_tuong' => TaiSan::MODEL_ID, 'id_doi_tuong' => $source->id])->count();
+
+        $formValues = [
+            'ma_tai_san' => TaiSan::generateMaTaiSan(),
+            'ten_tai_san' => $source->ten_tai_san,
+            'so_luong' => 1,
+            'copy_chi_tiet' => false,
+            'copy_children' => false,
+            'copy_files' => false,
+        ];
+
+        if ($request->isPost) {
+            $postOpts = (array)$request->post('CopyOptions', []);
+            $tenTaiSan = trim((string)($postOpts['ten_tai_san'] ?? $source->ten_tai_san));
+            $formValues = [
+                'ma_tai_san' => trim((string)($postOpts['ma_tai_san'] ?? '')),
+                'ten_tai_san' => $tenTaiSan !== '' ? $tenTaiSan : $source->ten_tai_san,
+                'so_luong' => max(1, (int)($postOpts['so_luong'] ?? 1)),
+                'copy_chi_tiet' => !empty($postOpts['copy_chi_tiet']),
+                'copy_children' => !empty($postOpts['copy_children']),
+                'copy_files' => !empty($postOpts['copy_files']),
+            ];
+        }
+
+        $viewParams = [
+            'source' => $source,
+            'chiTietCount' => $chiTietCount,
+            'childrenDirectCount' => $childrenDirectCount,
+            'childrenTotalCount' => $childrenTotalCount,
+            'filesCount' => $filesCount,
+            'formValues' => $formValues,
+        ];
+
+        $formFooter = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+            Html::button('<i class="fa fa-copy me-1"></i>Thực hiện Copy', [
+                'class' => 'btn btn-primary',
+                'type' => 'button',
+                'id' => 'btn-confirm-copy-taisan',
+            ]) .
+            Html::button('Submit Copy', [
+                'class' => 'd-none',
+                'type' => 'submit',
+                'id' => 'btn-submit-copy-taisan',
+            ]);
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+
+            if ($request->isGet) {
+                return [
+                    'title' => 'Copy tài sản: ' . Html::encode($source->ten_tai_san),
+                    'content' => $this->renderAjax('_copy_form', $viewParams),
+                    'footer' => $formFooter,
+                ];
+            }
+
+            try {
+                $result = $source->copyAssets($formValues);
+                /** @var TaiSan[] $newModels */
+                $newModels = $result['models'];
+                /** @var TaiSan $firstModel */
+                $firstModel = $result['model'];
+                $stats = $result['stats'];
+                $createdCount = count($newModels);
+
+                if ($createdCount === 1) {
+                    $detailLines = '<li><strong>Tên tài sản mới:</strong> ' . Html::encode($firstModel->ten_tai_san) . '</li>'
+                        . '<li><strong>Mã tài sản mới:</strong> <span class="badge bg-primary">' . Html::encode($firstModel->ma_tai_san) . '</span></li>'
+                        . '<li><strong>Code (autoid) mới:</strong> <code>' . Html::encode($firstModel->autoid) . '</code></li>';
+                    $toastMsg = 'Đã copy thành công tài sản mới [' . $firstModel->ma_tai_san . ']!';
+                    $footer = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+                        Html::a('<i class="fa fa-eye me-1"></i>Xem tài sản mới', ['view', 'id' => $firstModel->id], ['class' => 'btn btn-info', 'role' => 'modal-remote']) .
+                        Html::a('<i class="fa fa-edit me-1"></i>Chỉnh sửa ngay', ['update', 'id' => $firstModel->id], ['class' => 'btn btn-primary', 'role' => 'modal-remote']);
+                } else {
+                    $codeBadges = [];
+                    foreach ($newModels as $m) {
+                        $codeBadges[] = '<span class="badge bg-primary me-1 mb-1">' . Html::encode($m->ma_tai_san) . '</span>';
+                    }
+                    $detailLines = '<li><strong>Số lượng bản đã copy:</strong> <span class="badge bg-success">' . $createdCount . ' bản</span></li>'
+                        . '<li><strong>Tên tài sản mới:</strong> ' . Html::encode($firstModel->ten_tai_san) . '</li>'
+                        . '<li><strong>Danh sách Mã tài sản mới:</strong><div class="mt-1">' . implode('', $codeBadges) . '</div></li>';
+                    $toastMsg = 'Đã copy thành công ' . $createdCount . ' tài sản mới!';
+                    $footer = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+                        Html::a('<i class="fa fa-eye me-1"></i>Xem bản copy đầu tiên', ['view', 'id' => $firstModel->id], ['class' => 'btn btn-info', 'role' => 'modal-remote']);
+                }
+
+                $summaryHtml = '<div class="alert alert-success mb-0">'
+                    . '<h6 class="fw-bold mb-2"><i class="fa fa-check-circle me-1"></i>Copy tài sản thành công!</h6>'
+                    . '<ul class="mb-0 ps-3">'
+                    . $detailLines
+                    . '<li><strong>Thông số / chi tiết đã copy:</strong> ' . (int)$stats['chi_tiet'] . ' mục</li>'
+                    . '<li><strong>Tài sản thành phần đã copy:</strong> ' . (int)$stats['children'] . ' tài sản</li>'
+                    . '<li><strong>File / hình ảnh đính kèm đã copy:</strong> ' . (int)$stats['files'] . ' tệp</li>'
+                    . '</ul>'
+                    . '</div>';
+
+                return [
+                    'forceReload' => '#crud-datatable-pjax',
+                    'title' => 'Copy tài sản thành công',
+                    'content' => $summaryHtml,
+                    'tcontent' => $toastMsg,
+                    'footer' => $footer,
+                ];
+            } catch (\Throwable $e) {
+                return [
+                    'title' => 'Copy tài sản: ' . Html::encode($source->ten_tai_san),
+                    'content' => '<div class="alert alert-danger mb-3"><i class="fa fa-exclamation-triangle me-1"></i>' . Html::encode($e->getMessage()) . '</div>' .
+                        $this->renderAjax('_copy_form', $viewParams),
+                    'footer' => $formFooter,
+                ];
+            }
+        }
+
+        if ($request->isPost) {
+            try {
+                $result = $source->copyAssets($formValues);
+                $createdCount = count($result['models']);
+                $msg = $createdCount === 1
+                    ? 'Đã copy thành công tài sản mới [' . $result['model']->ma_tai_san . ']!'
+                    : 'Đã copy thành công ' . $createdCount . ' tài sản mới!';
+                Yii::$app->session->setFlash('success', $msg);
+                return $this->redirect(['view', 'id' => $result['model']->id]);
+            } catch (\Throwable $e) {
+                Yii::$app->session->setFlash('error', 'Lỗi khi copy tài sản: ' . $e->getMessage());
+            }
+        }
+
+        return $this->render('_copy_form', $viewParams);
     }
 
     /**
