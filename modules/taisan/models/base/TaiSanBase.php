@@ -289,6 +289,31 @@ class TaiSanBase extends CpTaiSan
     }
 
     /**
+     * Đảm bảo tài sản luôn có autoid và file ảnh QR PNG trên đĩa để phục vụ in tem.
+     *
+     * @return string Đường dẫn web tới ảnh QR (hoặc rỗng nếu không tạo được)
+     */
+    public function ensureQrCode()
+    {
+        if (empty($this->autoid)) {
+            $this->autoid = self::generateCode();
+            $this->updateAttributes(['autoid' => $this->autoid]);
+        }
+
+        $folderPath = Yii::getAlias('@webroot') . self::QR_FOLDER;
+        if (!is_dir($folderPath)) {
+            @mkdir($folderPath, 0777, true);
+        }
+
+        $filePath = $folderPath . $this->autoid . '.png';
+        if (!file_exists($filePath)) {
+            CustomFunc::createQRcode(self::QR_FOLDER, $this->autoid);
+        }
+
+        return $this->getQrLink();
+    }
+
+    /**
      * Gets query for [[CpTaiSanTags]].
      *
      * @return \yii\db\ActiveQuery

@@ -124,6 +124,16 @@ Yii::$app->params['showView'] = true;
                         ) */
                         .
                         Html::a(
+                            '<i class="fas fa fa-qrcode text-info" aria-hidden="true"></i>&nbsp; In tem QR đã chọn',
+                            'javascript:void(0)',
+                            [
+                                'class' => 'dropdown-item btn-bulk-print-qr',
+                                'data-url' => Url::to(['print-qr-config']),
+                                'title' => 'In tem nhãn QR cho các tài sản đã chọn',
+                            ]
+                        )
+                        .
+                        Html::a(
                             '<i class="fas fa fa-trash" aria-hidden="true"></i>&nbsp; Xóa đã chọn',
                             ["bulkdelete"],
                             [
@@ -254,6 +264,30 @@ $js = <<<JS
                 alert('Có lỗi xảy ra khi đồng bộ xe.');
             }
         });
+    });
+
+    // In tem QR hàng loạt cho các dòng đã chọn
+    $(document).off('click.bulkPrintQr', '.btn-bulk-print-qr').on('click.bulkPrintQr', '.btn-bulk-print-qr', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        var selectedIds = [];
+        $('input:checkbox[name="selection[]"]').each(function() {
+            if (this.checked) {
+                selectedIds.push($(this).val());
+            }
+        });
+        if (selectedIds.length === 0) {
+            modal.show();
+            modal.setTitle('Chưa chọn dữ liệu');
+            modal.setContent('Vui lòng chọn ít nhất 1 tài sản để in tem nhãn QR!');
+            modal.addFooterButton('Đóng lại', 'button', 'btn btn-default', function() {
+                this.hide();
+            });
+            return;
+        }
+        var fd = new FormData();
+        fd.append('pks', selectedIds.join(','));
+        modal.doRemote(url, 'POST', fd);
     });
 
     // Giữ trạng thái scroll của modal cha (#ajaxCrudModal) sau khi đóng modal con (#ajaxCrudModal2)

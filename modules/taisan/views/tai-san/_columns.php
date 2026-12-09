@@ -13,7 +13,7 @@ return [
     [
         'class' => 'kartik\grid\ActionColumn',
         'header' => '',
-        'template' => '{view} {update} {copy} {delete}',
+        'template' => '{view} {update} {copy} {printQr} {delete}',
         'dropdown' => true,
         'dropdownOptions' => ['class' => 'float-right'],
         'dropdownButton' => [
@@ -39,6 +39,15 @@ return [
                     'class' => 'dropdown-item',
                     'role' => 'modal-remote',
                     'title' => 'Copy tài sản',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
+            },
+            'printQr' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-qrcode text-primary me-2"></i>In tem QR', ['print-qr-config', 'id' => $key], [
+                    'class' => 'dropdown-item',
+                    'role' => 'modal-remote',
+                    'title' => 'In tem nhãn QR',
                     'data-bs-placement' => 'top',
                     'data-bs-toggle' => 'tooltip',
                 ]);

@@ -31,6 +31,17 @@ if (!Yii::$app->request->isAjax) {
                 <div class="card-body">
                     <div class="skill-tags">
                         <?= $model->qrLink ? ('<p style="text-align:center;">' . Html::img($model->qrLink, ['style' => 'width:100px;height:100px;']) . '</p>') : '' ?>
+                        <p class="text-center mb-2">
+                            <?= Html::a(
+                                '<i class="fa fa-qrcode me-1"></i>In tem QR',
+                                ['/taisan/tai-san/print-qr-config', 'id' => $model->id],
+                                [
+                                    'role' => 'modal-remote-2',
+                                    'class' => 'btn btn-xs btn-outline-primary',
+                                    'style' => 'float: none !important; display: inline-block !important;',
+                                ]
+                            ) ?>
+                        </p>
                         <p><strong>Mã tài sản:</strong> <?= $model->ma_tai_san ?></p>
                         <p><strong>Tên tài sản:</strong> <?= $model->ten_tai_san ?></p>
                         <p>

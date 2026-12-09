@@ -78,6 +78,7 @@ class TaiSanController extends Controller
                     'model' => $this->findModel($id),
                 ]),
                 'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
+                    Html::a('<i class="fa fa-qrcode me-1"></i>In tem QR', ['print-qr-config', 'id' => $id], ['class' => 'btn btn-info', 'role' => 'modal-remote']) .
                     Html::a('Sửa', ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
             ];
         } else {
@@ -793,6 +794,174 @@ class TaiSanController extends Controller
         }
 
         return $this->render('_copy_form', $viewParams);
+    }
+
+    /**
+     * Phân tích danh sách ID tài sản từ query/post (hỗ trợ id đơn, ids hoặc pks).
+     *
+     * @param mixed $id
+     * @return int[]
+     */
+    protected function resolveTaiSanIdsForPrint($id = null)
+    {
+        $request = Yii::$app->request;
+        $raw = $id !== null && $id !== ''
+            ? $id
+            : ($request->post('pks') ?: ($request->post('ids') ?: ($request->get('ids') ?: $request->get('pks'))));
+
+        if (is_array($raw)) {
+            $parts = $raw;
+        } else {
+            $parts = explode(',', (string)$raw);
+        }
+
+        $ids = [];
+        foreach ($parts as $item) {
+            $intVal = (int)trim((string)$item);
+            if ($intVal > 0 && !in_array($intVal, $ids, true)) {
+                $ids[] = $intVal;
+            }
+        }
+        return $ids;
+    }
+
+    /**
+     * Popup cấu hình kích thước và xem trước tem nhãn QR (in lẻ hoặc in hàng loạt).
+     *
+     * @param string|int|null $id
+     * @return mixed
+     */
+    public function actionPrintQrConfig($id = null)
+    {
+        $request = Yii::$app->request;
+        $ids = $this->resolveTaiSanIdsForPrint($id);
+        $modelsMap = !empty($ids)
+            ? TaiSan::find()->with(['phongBan'])->where(['id' => $ids])->indexBy('id')->all()
+            : [];
+
+        $models = [];
+        foreach ($ids as $tid) {
+            if (isset($modelsMap[$tid])) {
+                $models[] = $modelsMap[$tid];
+            }
+        }
+
+        // Đảm bảo tài sản đầu tiên có ảnh QR để hiển thị Live Preview trên popup
+        if (!empty($models)) {
+            $models[0]->ensureQrCode();
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            if (empty($models)) {
+                return [
+                    'title' => 'In tem nhãn QR tài sản',
+                    'content' => '<div class="alert alert-warning mb-0"><i class="fa fa-exclamation-triangle me-1"></i>Vui lòng chọn ít nhất 1 tài sản hợp lệ để in tem QR.</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+
+            return [
+                'title' => 'Cấu hình in tem nhãn QR (' . count($models) . ' tài sản)',
+                'content' => $this->renderAjax('_print_qr_config', [
+                    'models' => $models,
+                    'ids' => array_map(function ($m) {
+                        return (int)$m->id;
+                    }, $models),
+                ]),
+                'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+                    Html::button('<i class="fa fa-print me-1"></i>Xem &amp; In tem QR', [
+                        'class' => 'btn btn-primary',
+                        'type' => 'button',
+                        'id' => 'btn-open-print-qr',
+                    ]),
+            ];
+        }
+
+        if (empty($models)) {
+            Yii::$app->session->setFlash('warning', 'Vui lòng chọn ít nhất 1 tài sản hợp lệ để in tem QR.');
+            return $this->redirect(['index']);
+        }
+
+        return $this->render('_print_qr_config', [
+            'models' => $models,
+            'ids' => array_map(function ($m) {
+                return (int)$m->id;
+            }, $models),
+        ]);
+    }
+
+    /**
+     * Trang in tem nhãn QR chuyên dụng (layout trống, chuẩn khổ giấy mm).
+     *
+     * @return string
+     */
+    public function actionPrintQr()
+    {
+        $request = Yii::$app->request;
+        $ids = $this->resolveTaiSanIdsForPrint();
+
+        $size = (string)($request->post('size', $request->get('size', '80x40')));
+        if (!in_array($size, ['80x40', '80x50', '40x30'], true)) {
+            $size = '80x40';
+        }
+
+        $cols = (int)($request->post('cols', $request->get('cols', 1)));
+        if ($size !== '40x30' || !in_array($cols, [1, 2], true)) {
+            $cols = 1;
+        }
+
+        $gap = (float)($request->post('gap', $request->get('gap', 2)));
+        if ($gap < 0) {
+            $gap = 0;
+        } elseif ($gap > 20) {
+            $gap = 20;
+        }
+
+        $copies = (int)($request->post('copies', $request->get('copies', 1)));
+        if ($copies < 1) {
+            $copies = 1;
+        } elseif ($copies > 50) {
+            $copies = 50;
+        }
+
+        $showBorder = !empty($request->post('border', $request->get('border', 0)));
+
+        $modelsMap = !empty($ids)
+            ? TaiSan::find()->with(['phongBan'])->where(['id' => $ids])->indexBy('id')->all()
+            : [];
+
+        $labels = [];
+        $assetCount = 0;
+        foreach ($ids as $tid) {
+            if (!isset($modelsMap[$tid])) {
+                continue;
+            }
+            $model = $modelsMap[$tid];
+            $qrUrl = $model->ensureQrCode();
+            $assetCount++;
+            $item = [
+                'id' => (int)$model->id,
+                'qrUrl' => $qrUrl,
+                'ma' => trim((string)$model->ma_tai_san) !== '' ? $model->ma_tai_san : $model->autoid,
+                'ten' => (string)$model->ten_tai_san,
+                'phongBan' => $model->phongBan ? (string)$model->phongBan->ten_phong_ban : '',
+            ];
+            for ($c = 0; $c < $copies; $c++) {
+                $labels[] = $item;
+            }
+        }
+
+        $this->layout = false;
+        return $this->render('print-qr', [
+            'labels' => $labels,
+            'assetCount' => $assetCount,
+            'size' => $size,
+            'cols' => $cols,
+            'gap' => $gap,
+            'copies' => $copies,
+            'showBorder' => $showBorder,
+        ]);
     }
 
     /**
