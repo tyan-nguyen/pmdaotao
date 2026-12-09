@@ -39,9 +39,9 @@ $tongCanhBaoGiayTo = $thongKeHanGiayTo['tong'];
 							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/xe/index?menu=taisan7') ?>" class="slide-item" data-menu="taisan7"><i class="fe fe-file-text"></i> Quản lý xe</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/xe-giay-to/index?menu=taisane') ?>" class="slide-item" data-menu="taisane"><i class="fe fe-file-text"></i> Quản lý giấy tờ <span class="badge bg-warning ms-2"><?= $tongCanhBaoGiayTo > 0 ? $tongCanhBaoGiayTo : '' ?></span></a>
+							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/xe-giay-to/index?menu=taisane') ?>" class="slide-item" data-menu="taisane"><i class="fe fe-file-text"></i> Quản lý giấy tờ (xe)<span class="badge bg-warning ms-2"><?= $tongCanhBaoGiayTo > 0 ? $tongCanhBaoGiayTo : '' ?></span></a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/tai-san/index?menu=taisan1') ?>" class="slide-item" data-menu="taisan1"><i class="fe fe-file-text"></i> Tài sản khác</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/tai-san/index?menu=taisan1') ?>" class="slide-item" data-menu="taisan1"><i class="fe fe-file-text"></i> Quản lý tài sản</a>
 							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/taisan/phieu-de-nghi/index?menu=taisan2') ?>" class="slide-item" data-menu="taisan2"><i class="fe fe-file-text"></i> Phiếu đề nghị
 									<span class="badge bg-warning ms-2"><?= $slChoDuyet > 0 ? $slChoDuyet : '' ?></span>
@@ -56,17 +56,17 @@ $tongCanhBaoGiayTo = $thongKeHanGiayTo['tong'];
 							<li class=""><a href="<?= Yii::getAlias('@web/taisan/dot-tong-hop/index?menu=taisan5') ?>" class="
 							slide-item" data-menu="taisan5"><i class="fe fe-file-text"></i> Đợt tổng hợp</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/danh-muc-tai-san/index?menu=taisan8') ?>" class="slide-item" data-menu="taisan8"><i class="fe fe-file-text"></i> Danh mục tài sản</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/danh-muc-tai-san/index?menu=taisan8') ?>" class="slide-item" data-menu="taisan8"><i class="fe fe-file-text"></i> Danh mục tài sản (TS)</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/loai-tai-san/index?menu=taisan9') ?>" class="slide-item" data-menu="taisan9"><i class="fe fe-file-text"></i> Loại tài sản</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/loai-tai-san/index?menu=taisan9') ?>" class="slide-item" data-menu="taisan9"><i class="fe fe-file-text"></i> Loại tài sản (TS)</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/loai-chi-tiet/index?menu=taisana') ?>" class="slide-item" data-menu="taisana"><i class="fe fe-file-text"></i> Loại chi tiết</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/loai-chi-tiet/index?menu=taisana') ?>" class="slide-item" data-menu="taisana"><i class="fe fe-file-text"></i> Loại chi tiết (TS)</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/nhom-chi-tiet/index?menu=taisanb') ?>" class="slide-item" data-menu="taisanb"><i class="fe fe-file-text"></i> Nhóm chi tiết</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/nhom-chi-tiet/index?menu=taisanb') ?>" class="slide-item" data-menu="taisanb"><i class="fe fe-file-text"></i> Nhóm chi tiết (TS)</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/chi-tiet/index?menu=taisanc') ?>" class="slide-item" data-menu="taisanc"><i class="fe fe-file-text"></i> Chi tiết</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/chi-tiet/index?menu=taisanc') ?>" class="slide-item" data-menu="taisanc"><i class="fe fe-file-text"></i> Chi tiết (TS)</a>
 							</li>
-							<li class=""><a href="<?= Yii::getAlias('@web/taisan/vi-tri/index?menu=taisanvt') ?>" class="slide-item" data-menu="taisanvt"><i class="fe fe-map-pin"></i> Danh mục vị trí</a>
+							<li class=""><a href="<?= Yii::getAlias('@web/taisan/vi-tri/index?menu=taisanvt') ?>" class="slide-item" data-menu="taisanvt"><i class="fe fe-map-pin"></i> Danh mục vị trí (TS)</a>
 							</li>
 							<li class=""><a href="<?= Yii::getAlias('@web/thuexe/loai-giay-to/index?menu=taisand') ?>" class="slide-item" data-menu="taisand"><i class="fe fe-file-text"></i> Loại giấy tờ xe</a>
 							</li>
