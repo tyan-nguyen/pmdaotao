@@ -362,6 +362,10 @@ if ($model->id_lien_ket) {
 
         </div>
 
+        <div class="col-md-2">
+            <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
+        </div>
+
         <div class="col-md-4">
             <br>
             <?= Html::submitButton('<i class="fe fe-search"></i> Thống kê', ['class' => 'btn btn-primary', 'style' => 'margin-top:7px']) ?>
