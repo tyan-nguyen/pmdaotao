@@ -325,7 +325,7 @@ if ($model->id_lien_ket) {
                 ]
             ]) ?>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label>DM ĐV liên kết</label>
             <?= $form->field($model, 'id_lien_ket')->widget(Select2::classname(), [
                 'initValueText' => $initValueLienKet, // This shows selected text on form load
@@ -366,10 +366,10 @@ if ($model->id_lien_ket) {
             <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <br>
             <?= Html::submitButton('<i class="fe fe-search"></i> Thống kê', ['class' => 'btn btn-primary', 'style' => 'margin-top:7px']) ?>
-            <?= Html::resetButton('<i class="fe fe-x"></i> Reset dữ liệu', ['class' => 'btn btn-info', 'style' => 'margin-top:7px']) ?>
+            <?= Html::resetButton('<i class="fe fe-x"></i> Reset', ['class' => 'btn btn-info', 'style' => 'margin-top:7px']) ?>
         </div>
 
 
