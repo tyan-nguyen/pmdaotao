@@ -261,6 +261,10 @@ if ($model->id_lien_ket) {
             ])->label(false); ?>
         </div>
 
+        <div class="col-md-2">
+            <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
+        </div>
+
         <div class="col-md-6">
             <?php // $form->field($model, 'id_hang')->dropDownList(HangDaoTao::getList(), ['prompt'=>'Tất cả']) 
             ?>
@@ -281,10 +285,6 @@ if ($model->id_lien_ket) {
                     'closeOnSelect' => false,
                 ],
             ])->label(false); ?>
-        </div>
-
-        <div class="col-md-2">
-            <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
         </div>
 
         <div class="col-md-2">
