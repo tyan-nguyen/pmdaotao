@@ -87,7 +87,7 @@ if ($model->id_lien_ket) {
                   <?= $form->field($model, 'dia_chi')->textInput(['maxlength' => true]) ?>
             </div>
             <?php */ ?>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label>Ngày sinh từ</label>
             <?= $form->field($model, 'ngay_sinh_tu')->widget(DatePicker::classname(), [
                 'options' => [
@@ -104,7 +104,7 @@ if ($model->id_lien_ket) {
             ])->label(false); ?>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label>Ngày sinh đến</label>
             <?= $form->field($model, 'ngay_sinh_den')->widget(DatePicker::classname(), [
                 'options' => [
