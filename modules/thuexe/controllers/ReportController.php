@@ -204,6 +204,7 @@ class ReportController extends Controller
         $end = CustomFunc::convertDMYToYMD($enddate) . ' ' . $endtime;
         
         $query = LichThue::find()->alias('t');
+        $query->andWhere(['or', ['t.trang_thai' => null], ['!=', 't.trang_thai', LichThue::TT_HUYLICH]]);
 
         $query->select([
             't.*',

@@ -169,7 +169,8 @@ class LichThue extends LichThueBase
         $next30 = date('Y-m-d H:i:s', strtotime('+30 minutes'));
         $checkLich = LichThue::find()->where([
             'id'=>$idLich
-        ])->andWhere(['<', 'thoi_gian_bat_dau', $next30])
+        ])->andWhere(['or', ['trang_thai' => null], ['!=', 'trang_thai', self::TT_HUYLICH]])
+        ->andWhere(['<', 'thoi_gian_bat_dau', $next30])
         ->andWhere(['>', 'thoi_gian_ket_thuc', $now])
         ->exists();
         if($checkLich)

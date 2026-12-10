@@ -233,6 +233,7 @@ class LichXe2Controller extends Controller
             //->joinWith(['xe as x'])
             ->andWhere(['id_xe' => $model->id])
             ->andWhere(['>=', 'thoi_gian_bat_dau', $fromDate])
+            ->andWhere(['or', ['trang_thai' => null], ['!=', 'trang_thai', LichThue::TT_HUYLICH]])
             ->orderBy(['thoi_gian_tao' => SORT_DESC])
             //->andWhere(['x.id_loai_xe'=>$model->id])
             ->all();

@@ -109,9 +109,10 @@ class LichThueBase extends PtxLichThue
         return $label;
     }
     
-    //trạng thái của Lịch thuê LENLICH, XUATHOADON
+    //trạng thái của Lịch thuê LENLICH, XUATHOADON, HUYLICH
     CONST TT_LENLICH = 'LENLICH';
     CONST TT_XUATHOADON = 'XUATHOADON';
+    CONST TT_HUYLICH = 'HUYLICH';
     
     /**
      * Danh muc trang thai
@@ -121,6 +122,7 @@ class LichThueBase extends PtxLichThue
         return [
             self::TT_LENLICH => 'Lên lịch',
             self::TT_XUATHOADON => 'Xuất phiếu',
+            self::TT_HUYLICH => 'Hủy lịch',
         ];
     }
     /**
@@ -131,6 +133,7 @@ class LichThueBase extends PtxLichThue
             //self::TT_LENLICH => '#ffc107',
             self::TT_LENLICH => '#45aaf2',
             self::TT_XUATHOADON => '#02587b',
+            self::TT_HUYLICH => '#dc3545',
         ];
     }
     
@@ -144,6 +147,8 @@ class LichThueBase extends PtxLichThue
             $label = 'Lên lịch';
         }else if($val == self::TT_XUATHOADON){
             $label = 'Xuất phiếu';
+        }else if($val == self::TT_HUYLICH){
+            $label = 'Hủy lịch';
         }
         return $label;
     }
@@ -158,6 +163,8 @@ class LichThueBase extends PtxLichThue
             $label = '<span class="badge bg-warning"><i class="fa fa-calendar-check-o"></i>&nbsp; Lên lịch</span>';
         }else if($val == self::TT_XUATHOADON){
             $label = '<span class="badge bg-success"><i class="fa fa-check"></i> &nbsp;Xuất phiếu</span>';
+        }else if($val == self::TT_HUYLICH){
+            $label = '<span class="badge bg-danger"><i class="fa fa-times-circle"></i>&nbsp; Hủy lịch</span>';
         }
         return $label;
     }
@@ -180,6 +187,7 @@ class LichThueBase extends PtxLichThue
             [['loai_giao_vien', 'loai_khach_hang', 'trang_thai', 'hinh_thuc_thanh_toan'], 'string', 'max' => 20],
             ['ngay_ket_thuc', 'validateThoiGianKetThuc', 'skipOnEmpty' => false, 'skipOnError' => false],
             ['ngay_bat_dau', 'validateTimeConflict', 'skipOnEmpty' => false, 'skipOnError' => false],
+            ['trang_thai', 'validateTrangThaiHuyLich'],
             [['id_xe'], 'exist', 'skipOnError' => true, 'targetClass' => Xe::class, 'targetAttribute' => ['id_xe' => 'id']],            
         ];
     }
@@ -201,16 +209,20 @@ class LichThueBase extends PtxLichThue
      */
     public function validateTimeConflict($attribute, $params)
     {
+        if ($this->trang_thai === self::TT_HUYLICH) {
+            return;
+        }
         $this->thoi_gian_bat_dau = CustomFunc::createCustomStartDate($this->ngay_bat_dau, $this->gio_bat_dau, $this->phut_bat_dau);
         $this->thoi_gian_ket_thuc = CustomFunc::createCustomEndDate($this->ngay_ket_thuc, $this->gio_ket_thuc, $this->phut_ket_thuc);
         /* if (!$this->thoi_gian_bat_dau || !$this->thoi_gian_ket_thuc) {
             return;
         } */
         
-        // Lấy bản ghi chồng lấn
+        // Lấy bản ghi chồng lấn (loại trừ lịch đã hủy)
         $query = self::find()
         ->where(['id_xe' => $this->id_xe]) // kiểm tra theo xe (hoặc điều kiện khác)
         ->andWhere(['!=', 'id', $this->id ?? 0]) // tránh so với chính mình khi update
+        ->andWhere(['or', ['trang_thai' => null], ['!=', 'trang_thai', self::TT_HUYLICH]])
         ->andWhere([
             'and',
             ['<', 'thoi_gian_bat_dau', $this->thoi_gian_ket_thuc],
@@ -221,6 +233,18 @@ class LichThueBase extends PtxLichThue
             $this->addError('ngay_bat_dau', 'Khoảng thời gian bị trùng với lịch khác.');
             $this->addError('ngay_ket_thuc', 'Khoảng thời gian bị trùng với lịch khác.');
             $this->addError('id_xe', 'Khoảng thời gian bị trùng với lịch khác.');
+        }
+    }
+
+    /**
+     * Chỉ cho phép trạng thái Hủy lịch khi tổng giá trị thu/chi bằng 0.
+     */
+    public function validateTrangThaiHuyLich($attribute, $params)
+    {
+        if ($this->trang_thai === self::TT_HUYLICH && !$this->isNewRecord) {
+            if (abs($this->getTongThuChi()) >= 0.0001) {
+                $this->addError($attribute, 'Không thể hủy lịch khi tổng giá trị thu tiền (thu, chi) khác 0.');
+            }
         }
     }
     
@@ -416,8 +440,26 @@ class LichThueBase extends PtxLichThue
     public function getTienDaNopDuongCK(){//bao gom tong so tien nop > 0
         return PhieuThu::find()->where(['id_lich_thue'=>$this->id, 'hinh_thuc_thanh_toan'=>'CK'])->andWhere('so_tien > 0')->sum('so_tien');
     }
-    public function getTienDaNopAm(){//bao gom tong so tien nop > 0
+    public function getTienDaNopAm(){//bao gom tong so tien nop < 0
         return PhieuThu::find()->where(['id_lich_thue'=>$this->id])->andWhere('so_tien < 0')->sum('so_tien');
+    }
+
+    /**
+     * Tổng giá trị thu tiền (tổng thu dương + tổng chi âm).
+     * @return float
+     */
+    public function getTongThuChi()
+    {
+        return (float)($this->tienDaNop ?? 0);
+    }
+
+    /**
+     * Kiểm tra lịch thuê có đủ điều kiện hủy hay không (chưa hủy và tổng thu/chi bằng 0).
+     * @return bool
+     */
+    public function canHuyLich()
+    {
+        return $this->trang_thai !== self::TT_HUYLICH && abs($this->getTongThuChi()) < 0.0001;
     }
     public function getTienChietKhau(){//bao gom tong so tien da chiet khau
         return PhieuThu::find()->where(['id_lich_thue'=>$this->id])->sum('chiet_khau');

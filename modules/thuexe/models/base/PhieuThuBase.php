@@ -135,7 +135,7 @@ class PhieuThuBase extends PtxPhieuThu
         }
         if ($this->so_tien_con_lai <= 0) {
             $lichThue = LichThue::findOne($this->id_lich_thue);
-            if ($lichThue && $lichThue->trang_thai != LichThue::TT_XUATHOADON) {
+            if ($lichThue && $lichThue->trang_thai != LichThue::TT_XUATHOADON && $lichThue->trang_thai != LichThue::TT_HUYLICH) {
                 $lichThue->trang_thai = LichThue::TT_XUATHOADON;
                 $lichThue->updateAttributes(['trang_thai']);
             }

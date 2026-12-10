@@ -21,6 +21,7 @@ $contactLog = LichThue::find()->alias('t')
     ->orderBy(['thoi_gian_tao' => SORT_DESC])
     ->andWhere(['x.id_loai_xe' => $model->id])
     ->andWhere(['>=', 't.thoi_gian_bat_dau', $fromDateBD]) //lấy cách hiện tại 1 tháng trở về sau
+    ->andWhere(['or', ['t.trang_thai' => null], ['!=', 't.trang_thai', LichThue::TT_HUYLICH]])
     ->all();
 
 //$colorList = ContactLogForm::getStatusColorHexList();

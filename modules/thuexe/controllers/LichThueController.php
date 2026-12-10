@@ -13,6 +13,7 @@ use yii\helpers\Html;
 use yii\filters\AccessControl;
 use app\modules\thuexe\models\Xe;
 use app\modules\thuexe\models\LoaiXe;
+use app\modules\user\models\History;
 
 /**
  * LichThueController implements the CRUD actions for LichThue model.
@@ -31,6 +32,7 @@ class LichThueController extends Controller
     				'class' => VerbFilter::className(),
     				'actions' => [
     					'delete' => ['POST'],
+    					'huy-lich' => ['POST'],
     				],
     			],
 		];
@@ -347,6 +349,80 @@ class LichThueController extends Controller
                 ]);
             }
         }
+    }
+
+    /**
+     * Hủy lịch thuê xe (chuyển sang trạng thái HUYLICH).
+     * Chỉ cho phép hủy khi tổng giá trị thu tiền (thu + chi) bằng 0.
+     *
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionHuyLich($id)
+    {
+        $request = Yii::$app->request;
+        $model = $this->findModel($id);
+
+        if ($model->trang_thai === LichThue::TT_HUYLICH) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Thông báo',
+                    'content' => '<div class="alert alert-warning mb-0"><i class="fa fa-info-circle me-1"></i>Lịch thuê này đã ở trạng thái <strong>Hủy lịch</strong> trước đó.</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            Yii::$app->session->setFlash('warning', 'Lịch thuê này đã ở trạng thái Hủy lịch trước đó.');
+            return $this->redirect(['index']);
+        }
+
+        $tongThu = (float)($model->tienDaNopDuong ?? 0);
+        $tongChi = (float)($model->tienDaNopAm ?? 0);
+        $tongThuChi = $model->getTongThuChi();
+
+        if (abs($tongThuChi) >= 0.0001) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                $content = '<div class="alert alert-danger mb-0">'
+                    . '<h6 class="fw-bold mb-2"><i class="fa fa-exclamation-triangle me-1"></i>Không thể hủy lịch thuê do tổng giá trị thu tiền (thu, chi) khác 0!</h6>'
+                    . '<p class="mb-2">Chỉ được phép hủy lịch khi tổng thu/chi thực tế bằng <strong>0 đ</strong>. Vui lòng lập phiếu chi hoàn tiền (hoặc kiểm tra lại thu chi) trước khi thực hiện hủy lịch.</p>'
+                    . '<ul class="mb-0 ps-3">'
+                    . '<li><strong>Tổng tiền đã thu:</strong> ' . number_format($tongThu, 0, ',', '.') . ' đ</li>'
+                    . '<li><strong>Tổng tiền đã chi (hoàn):</strong> ' . number_format(abs($tongChi), 0, ',', '.') . ' đ</li>'
+                    . '<li><strong>Tổng thu/chi còn lại:</strong> <span class="badge bg-danger">' . number_format($tongThuChi, 0, ',', '.') . ' đ</span></li>'
+                    . '</ul>'
+                    . '</div>';
+
+                return [
+                    'title' => 'Không thể hủy lịch thuê',
+                    'content' => $content,
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+                        Html::a('<i class="fa fa-folder-open me-1"></i>Xem chi tiết / Thu chi', ['/thuexe/lich-thue/update', 'id' => $model->id], [
+                            'class' => 'btn btn-primary',
+                            'role' => 'modal-remote',
+                        ]),
+                ];
+            }
+            Yii::$app->session->setFlash('error', 'Không thể hủy lịch thuê do tổng giá trị thu/chi còn lại là ' . number_format($tongThuChi, 0, ',', '.') . ' đ (phải bằng 0).');
+            return $this->redirect(['index']);
+        }
+
+        $oldAttributes = $model->getAttributes();
+        $model->trang_thai = LichThue::TT_HUYLICH;
+        $model->updateAttributes(['trang_thai']);
+        History::addHistoryLichThue(LichThue::MODEL_ID, $oldAttributes, $model, false);
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'forceClose' => true,
+                'forceReload' => '#crud-datatable-pjax',
+                'tcontent' => 'Hủy lịch thuê thành công!',
+            ];
+        }
+
+        Yii::$app->session->setFlash('success', 'Hủy lịch thuê thành công!');
+        return $this->redirect(['index']);
     }
 
     /**

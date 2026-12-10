@@ -18,6 +18,7 @@ $fromDateBD = date('Y-m-d H:i:s', strtotime('-30 days')); //lấy cách hiện t
 $contactLog = LichThue::find()->orderBy(['thoi_gian_tao' => SORT_DESC])
     ->andWhere(['id_xe' => $model->id])
     ->andWhere(['>=', 'thoi_gian_bat_dau', $fromDateBD])
+    ->andWhere(['or', ['trang_thai' => null], ['!=', 'trang_thai', LichThue::TT_HUYLICH]])
     ->all();
 //$colorList = ContactLogForm::getStatusColorHexList();
 $colorList = LichThue::getTrangThaiColor();
