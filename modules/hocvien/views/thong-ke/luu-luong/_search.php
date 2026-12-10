@@ -325,7 +325,7 @@ if ($model->id_lien_ket) {
                 ]
             ]) ?>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <label>DM ĐV liên kết</label>
             <?= $form->field($model, 'id_lien_ket')->widget(Select2::classname(), [
                 'initValueText' => $initValueLienKet, // This shows selected text on form load
