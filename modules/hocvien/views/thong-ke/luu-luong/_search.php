@@ -284,6 +284,10 @@ if ($model->id_lien_ket) {
         </div>
 
         <div class="col-md-2">
+            <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
+        </div>
+
+        <div class="col-md-2">
             <label>Nhận hồ sơ từ</label>
             <?= $form->field($model, 'ngay_dang_ky_tu')->widget(DatePicker::classname(), [
                 'options' => [
@@ -362,9 +366,7 @@ if ($model->id_lien_ket) {
 
         </div>
 
-        <div class="col-md-2">
-            <?= $form->field($model, 'nguoi_tao')->dropDownList(User::getListNvNhanHoSo(), ['prompt' => 'Tất cả'])->label('NV tiếp nhận') ?>
-        </div>
+
 
         <div class="col-md-3">
             <br>
