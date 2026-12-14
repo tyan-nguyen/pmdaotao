@@ -122,7 +122,7 @@ return [
                 ]
             );
 
-            $total = count($images);
+            /*  $total = count($images);
             if ($total > 1) {
                 $html .= '<div class="mt-1"><span class="badge bg-light text-dark border" style="font-size:10px;">' . $total . ' ảnh</span></div>';
                 for ($i = 1; $i < $total; $i++) {
@@ -135,7 +135,7 @@ return [
                         'class' => 'd-none',
                     ]);
                 }
-            }
+            } */
 
             return $html;
         },
@@ -156,12 +156,12 @@ return [
         'headerOptions' => ['style' => 'width:120px;'],
         'contentOptions' => ['style' => 'min-width:120px;text-align:center'],
     ],
-    [
+    /* [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'autoid',
         'headerOptions' => ['style' => 'width:50px;'],
         'contentOptions' => ['style' => 'min-width:50px;'],
-    ],
+    ], */
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'ma_tai_san',
