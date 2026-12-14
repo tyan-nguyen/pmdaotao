@@ -214,8 +214,8 @@ return [
         'value' => function ($model) {
             return $model->phongBan ? $model->phongBan->ten_phong_ban : '';
         },
-        'headerOptions' => ['style' => 'width:200px;'],
-        'contentOptions' => ['style' => 'min-width:200px;'],
+        'headerOptions' => ['style' => 'width:250px;'],
+        'contentOptions' => ['style' => 'min-width:250px;'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
