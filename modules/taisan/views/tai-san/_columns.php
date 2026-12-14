@@ -104,10 +104,14 @@ return [
             $firstCaption = trim($assetPrefix . ($first['caption'] ? ' - ' . $first['caption'] : ''));
 
             $html = Html::a(
-                Html::img($first['url'], [
+                Html::img($first['thumbUrl'] ?: $first['url'], [
                     'alt' => $model->ten_tai_san,
                     'class' => 'img-fluid rounded border shadow-sm',
                     'style' => 'width:55px;height:42px;object-fit:cover;cursor:pointer;',
+                    'loading' => 'lazy',
+                    'decoding' => 'async',
+                    'width' => 55,
+                    'height' => 42,
                 ]),
                 $first['url'],
                 [

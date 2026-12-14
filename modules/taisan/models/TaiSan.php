@@ -10,10 +10,12 @@ class TaiSan extends TaiSanBase
 {
     /**
      * Lấy danh sách hình ảnh hợp lệ (tồn tại trên đĩa) của tài sản theo thứ tự tải lên.
+     * Chỉ sinh thumbnail cho ảnh đầu tiên (ảnh đại diện trên lưới) để tối ưu tốc độ.
      *
-     * @return array [['url' => string, 'caption' => string], ...]
+     * @param bool $withFirstThumb
+     * @return array [['url' => string, 'thumbUrl' => string, 'caption' => string], ...]
      */
-    public function getListHinhAnhItems()
+    public function getListHinhAnhItems($withFirstThumb = true)
     {
         $items = [];
         $rootFolder = File::getFolderRootDocument();
@@ -22,8 +24,13 @@ class TaiSan extends TaiSanBase
         foreach ($this->hinhAnhs as $fileVB) {
             $saveName = $fileVB->getFileSaveName();
             if (file_exists($rootFolder . $saveName)) {
+                $origUrl = $webBase . $saveName;
+                $thumbUrl = ($withFirstThumb && empty($items))
+                    ? ($fileVB->getThumbnailUrl(160, 120, 80) ?: $origUrl)
+                    : '';
                 $items[] = [
-                    'url' => $webBase . $saveName,
+                    'url' => $origUrl,
+                    'thumbUrl' => $thumbUrl,
                     'caption' => $fileVB->file_display_name ?: (string)$fileVB->file_name,
                 ];
             }
@@ -39,12 +46,12 @@ class TaiSan extends TaiSanBase
      */
     public function getAnhDaiDienUrl()
     {
-        $items = $this->getListHinhAnhItems();
+        $items = $this->getListHinhAnhItems(false);
         return !empty($items) ? $items[0]['url'] : '';
     }
 
     public function getListHinhAnh()
     {
-        return array_column($this->getListHinhAnhItems(), 'url');
+        return array_column($this->getListHinhAnhItems(false), 'url');
     }
 }
