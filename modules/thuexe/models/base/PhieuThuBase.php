@@ -49,6 +49,7 @@ class PhieuThuBase extends PtxPhieuThu
             [['thoi_gian_tao', 'tongTienNop', 'tongChietKhau', 'tongGioThue'], 'safe'],
             [['ghi_chu'], 'string'],
             [['loai_phieu', 'hinh_thuc_thanh_toan'], 'string', 'max' => 20],
+            ['id_lich_thue', 'validateKhongLaLichTachCon'],
             [['id_lich_thue'], 'exist', 'skipOnError' => true, 'targetClass' => LichThue::class, 'targetAttribute' => ['id_lich_thue' => 'id']],
         ];
     }
@@ -135,13 +136,24 @@ class PhieuThuBase extends PtxPhieuThu
         }
         if ($this->so_tien_con_lai <= 0) {
             $lichThue = LichThue::findOne($this->id_lich_thue);
-            if ($lichThue && $lichThue->trang_thai != LichThue::TT_XUATHOADON && $lichThue->trang_thai != LichThue::TT_HUYLICH) {
+            if ($lichThue && !in_array($lichThue->trang_thai, array_merge([LichThue::TT_XUATHOADON], LichThue::getTrangThaiKhongChiemLich()), true)) {
                 $lichThue->trang_thai = LichThue::TT_XUATHOADON;
                 $lichThue->updateAttributes(['trang_thai']);
             }
         }
 
         History::addHistoryLichThuePhieuThu(LichThueBase::MODEL_ID, $changedAttributes, $this, $insert);
+    }
+
+    /**
+     * Lịch tách con sử dụng chung thanh toán của lịch gốc nên không tạo phiếu thu/chi riêng.
+     */
+    public function validateKhongLaLichTachCon($attribute, $params)
+    {
+        $lichThue = LichThue::findOne($this->id_lich_thue);
+        if ($lichThue && $lichThue->isLichTachCon()) {
+            $this->addError($attribute, 'Lịch thuê này được tách từ lịch gốc #' . $lichThue->id_lich_goc . ', không cần lập phiếu thu mới.');
+        }
     }
 
     /**

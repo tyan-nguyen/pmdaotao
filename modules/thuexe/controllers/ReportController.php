@@ -204,6 +204,8 @@ class ReportController extends Controller
         $end = CustomFunc::convertDMYToYMD($enddate) . ' ' . $endtime;
         
         $query = LichThue::find()->alias('t');
+        // Chỉ tổng hợp theo lịch gốc (bao gồm cả CHODOILICH, TACHLICH), loại trừ HUYLICH và lịch tách con để không tính trùng
+        $query->andWhere(['t.id_lich_goc' => null]);
         $query->andWhere(['or', ['t.trang_thai' => null], ['!=', 't.trang_thai', LichThue::TT_HUYLICH]]);
 
         $query->select([

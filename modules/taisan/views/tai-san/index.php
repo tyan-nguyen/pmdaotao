@@ -57,6 +57,10 @@ Yii::$app->params['showView'] = true;
     #ajaxCrudModal2 {
         z-index: 1065 !important;
     }
+
+    .fancybox__container {
+        z-index: 99999 !important;
+    }
 </style>
 
 <?php if (Yii::$app->params['showSearch']): ?><div class="card border-default" id="divFilterExtend">
@@ -228,12 +232,23 @@ $js = <<<JS
         });
     }
 
+    function initFancyboxTaiSan() {
+        if (typeof Fancybox !== 'undefined') {
+            if (typeof Fancybox.unbind === 'function') {
+                Fancybox.unbind('[data-fancybox^="taisan-gallery-"]');
+            }
+            Fancybox.bind('[data-fancybox^="taisan-gallery-"]', {});
+        }
+    }
+
     // Chạy khi load trang
     addDoubleScroll();
+    initFancyboxTaiSan();
     
     // Nếu bạn có dùng Pjax, hãy chạy lại sau khi Pjax hoàn tất
-    $(document).on('pjax:complete', function() {
+    $(document).on('pjax:complete pjax:success', function() {
         addDoubleScroll();
+        initFancyboxTaiSan();
     });
 
     // Đồng bộ danh sách xe từ ptx_xe sang cp_tai_san

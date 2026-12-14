@@ -45,6 +45,25 @@ class PhieuThuController extends Controller
 	{
 	    $request = Yii::$app->request;
 	    $modelLichThue = LichThue::findOne($idlich);
+	    if (!$modelLichThue) {
+	        throw new NotFoundHttpException('Không tìm thấy lịch thuê.');
+	    }
+
+	    if ($modelLichThue->isLichTachCon()) {
+	        Yii::$app->response->format = Response::FORMAT_JSON;
+	        return [
+	            'title' => 'Thông báo thanh toán',
+	            'content' => '<div class="alert alert-info mb-0">'
+	                . '<i class="fa fa-info-circle me-1"></i> Lịch thuê <strong>#' . (int)$modelLichThue->id . '</strong> được tách từ lịch gốc <strong>#' . (int)$modelLichThue->id_lich_goc . '</strong> đã thanh toán nên <strong>không cần lập phiếu thu mới</strong>.'
+	                . '</div>',
+	            'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+	                Html::a('<i class="fa fa-link me-1"></i>Mở lịch gốc #' . (int)$modelLichThue->id_lich_goc, ['/thuexe/lich-thue/update', 'id' => $modelLichThue->id_lich_goc], [
+	                    'class' => 'btn btn-primary',
+	                    'role' => 'modal-remote',
+	                ]),
+	        ];
+	    }
+
 	    $model = new PhieuThu();
 	    $model->id_lich_thue = $idlich;
 

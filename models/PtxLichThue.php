@@ -8,6 +8,7 @@ use Yii;
  * This is the model class for table "ptx_lich_thue".
  *
  * @property int $id
+ * @property int|null $id_lich_goc
  * @property string|null $loai_giao_vien
  * @property int|null $id_giao_vien
  * @property string|null $loai_khach_hang
@@ -43,14 +44,15 @@ class PtxLichThue extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'hinh_thuc_thanh_toan', 'trang_thai', 'ghi_chu', 'nguoi_tao', 'thoi_gian_tao'], 'default', 'value' => null],
-            [['id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
+            [['id_lich_goc', 'loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'hinh_thuc_thanh_toan', 'trang_thai', 'ghi_chu', 'nguoi_tao', 'thoi_gian_tao'], 'default', 'value' => null],
+            [['id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
             [['id_xe', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc'], 'required'],
             [['thoi_gian_bat_dau', 'thoi_gian_ket_thuc', 'thoi_gian_tao'], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
             [['ghi_chu'], 'string'],
             [['loai_giao_vien', 'loai_khach_hang', 'hinh_thuc_thanh_toan', 'trang_thai'], 'string', 'max' => 20],
             [['id_xe'], 'exist', 'skipOnError' => true, 'targetClass' => PtxXe::class, 'targetAttribute' => ['id_xe' => 'id']],
+            [['id_lich_goc'], 'exist', 'skipOnError' => true, 'targetClass' => PtxLichThue::class, 'targetAttribute' => ['id_lich_goc' => 'id']],
         ];
     }
 
@@ -61,6 +63,7 @@ class PtxLichThue extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'id_lich_goc' => 'Lịch gốc',
             'loai_giao_vien' => 'Loai Giao Vien',
             'id_giao_vien' => 'Id Giao Vien',
             'loai_khach_hang' => 'Loai Khach Hang',

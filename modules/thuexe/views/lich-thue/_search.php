@@ -1,4 +1,5 @@
 <?php
+
 use yii\bootstrap5\Html;
 use yii\widgets\ActiveForm;
 use app\modules\thuexe\models\LichThue;
@@ -14,29 +15,32 @@ use yii\web\JsExpression;
 <div class="lich-thue-search">
 
     <?php $form = ActiveForm::begin([
-        	'id'=>'myFilterForm',
-            'method' => 'get',
-            'options' => [
-                'class' => 'myFilterForm'
-            ]
-      	]); ?>
-	<div class="row">
-		<div class="col-md-2">
-			<?= $form->field($model, 'loai_giao_vien')->dropDownList(LichThue::getDmLoaiGiaoVien(), ['prompt'=>'-Tất cả-']) ?>
-		</div>
-		<div class="col-md-2">
-			<label>Giáo viên (Khách ngoài)</label>
-			<?= $form->field($model, 'idGiaoVienNgoai')->widget(Select2::classname(), [
+        'id' => 'myFilterForm',
+        'method' => 'get',
+        'options' => [
+            'class' => 'myFilterForm'
+        ]
+    ]); ?>
+    <div class="row">
+        <div class="col-md-1">
+            <?= $form->field($model, 'id')->textInput(['maxlength' => true])->label('Mã lịch') ?>
+        </div>
+        <div class="col-md-2">
+            <?= $form->field($model, 'loai_giao_vien')->dropDownList(LichThue::getDmLoaiGiaoVien(), ['prompt' => '-Tất cả-']) ?>
+        </div>
+        <div class="col-md-2">
+            <label>Giáo viên (Khách ngoài)</label>
+            <?= $form->field($model, 'idGiaoVienNgoai')->widget(Select2::classname(), [
                 'language' => 'vi',
                 'options' => [
-                    'placeholder' => 'Chọn giáo viên...',  
+                    'placeholder' => 'Chọn giáo viên...',
                     'class' => 'form-control dropdown-with-arrow',
                     'id' => 'idGiaoVienNgoaiSearch'
                 ],
                 'pluginOptions' => [
                     'allowClear' => true,
                     //'dropdownParent' => new yii\web\JsExpression('$("#ajaxCrudModal")'),
-                    'width'=>'100%',
+                    'width' => '100%',
                     'minimumInputLength' => 0, // ← allow fetch without typing
                     'ajax' => [
                         'url' => '/banhang/khach-hang/search',
@@ -48,7 +52,7 @@ use yii\web\JsExpression;
                         'data' => new JsExpression('function(params) {
                             return {
                                 q: params.term || "", // if empty input, send empty string
-                                loai: "'.LichThue::GV_KHACHNGOAI.'"
+                                loai: "' . LichThue::GV_KHACHNGOAI . '"
                             };
                         }'),
                         'processResults' => new JsExpression('function(data) {
@@ -61,18 +65,18 @@ use yii\web\JsExpression;
 
         </div>
         <div class="col-md-2">
-        	<label>Giáo viên (trung tâm)</label>
-			<?= $form->field($model, 'idGiaoVien')->widget(Select2::classname(), [
+            <label>Giáo viên (trung tâm)</label>
+            <?= $form->field($model, 'idGiaoVien')->widget(Select2::classname(), [
                 'language' => 'vi',
                 'options' => [
-                    'placeholder' => 'Chọn giáo viên...',  
+                    'placeholder' => 'Chọn giáo viên...',
                     'class' => 'form-control dropdown-with-arrow',
                     'id' => 'idGiaoVienSearch'
                 ],
                 'pluginOptions' => [
                     'allowClear' => true,
                     //'dropdownParent' => new yii\web\JsExpression('$("#ajaxCrudModal")'),
-                    'width'=>'100%',
+                    'width' => '100%',
                     'minimumInputLength' => 0, // ← allow fetch without typing
                     'ajax' => [
                         'url' => '/banhang/khach-hang/search-giao-vien',
@@ -84,7 +88,7 @@ use yii\web\JsExpression;
                         'data' => new JsExpression('function(params) {
                             return {
                                 q: params.term || "", // if empty input, send empty string
-                                loai: "'.LichThue::GV_GIAOVIEN.'"
+                                loai: "' . LichThue::GV_GIAOVIEN . '"
                             };
                         }'),
                         'processResults' => new JsExpression('function(data) {
@@ -95,22 +99,22 @@ use yii\web\JsExpression;
                 ],
             ])->label(false); ?>
         </div>
-		<div class="col-md-2">
-			<?= $form->field($model, 'loai_khach_hang')->dropDownList(LichThue::getDmLoaiKhachHang(), ['prompt' => '-Tất cả-']) ?>
-		</div>
-		 <div class="col-md-2">
-			<label>Khách hàng (Khách ngoài)</label>
-			<?= $form->field($model, 'idKhachNgoai')->widget(Select2::classname(), [
+        <div class="col-md-2">
+            <?= $form->field($model, 'loai_khach_hang')->dropDownList(LichThue::getDmLoaiKhachHang(), ['prompt' => '-Tất cả-']) ?>
+        </div>
+        <div class="col-md-2">
+            <label>Khách hàng (Khách ngoài)</label>
+            <?= $form->field($model, 'idKhachNgoai')->widget(Select2::classname(), [
                 'language' => 'vi',
                 'options' => [
-                    'placeholder' => 'Chọn khách hàng...',  
+                    'placeholder' => 'Chọn khách hàng...',
                     'class' => 'form-control dropdown-with-arrow',
                     'id' => 'idKhachHangKhachNgoaiSearch'
                 ],
                 'pluginOptions' => [
                     'allowClear' => true,
                     //'dropdownParent' => new yii\web\JsExpression('$("#ajaxCrudModal")'),
-                    'width'=>'100%',
+                    'width' => '100%',
                     'minimumInputLength' => 0, // ← allow fetch without typing
                     'ajax' => [
                         'url' => '/banhang/khach-hang/search',
@@ -122,7 +126,7 @@ use yii\web\JsExpression;
                         'data' => new JsExpression('function(params) {
                             return {
                                 q: params.term || "", // if empty input, send empty string
-                                loai: "'.LichThue::KH_KHACHNGOAI.'"
+                                loai: "' . LichThue::KH_KHACHNGOAI . '"
                             };
                         }'),
                         'processResults' => new JsExpression('function(data) {
@@ -135,20 +139,20 @@ use yii\web\JsExpression;
 
         </div>
         <div class="col-md-2">
-        	<label>Khách hàng (Học viên)</label>
-			<?= $form->field($model, 'idHocVien')->widget(Select2::classname(), [
+            <label>Khách hàng (Học viên)</label>
+            <?= $form->field($model, 'idHocVien')->widget(Select2::classname(), [
                 //'data' => KhachHang::getList(),
                 //'initValueText' => $initValue, // This shows selected text on form load
                 'language' => 'vi',
                 'options' => [
-                    'placeholder' => 'Chọn khách hàng...',  
+                    'placeholder' => 'Chọn khách hàng...',
                     'class' => 'form-control dropdown-with-arrow',
                     'id' => 'idKhachHangHocVienSearch'
                 ],
                 'pluginOptions' => [
                     'allowClear' => true,
                     //'dropdownParent' => new yii\web\JsExpression('$("#ajaxCrudModal")'),
-                    'width'=>'100%',
+                    'width' => '100%',
                     'minimumInputLength' => 0, // ← allow fetch without typing
                     'ajax' => [
                         'url' => '/banhang/khach-hang/search',
@@ -160,7 +164,7 @@ use yii\web\JsExpression;
                         'data' => new JsExpression('function(params) {
                             return {
                                 q: params.term || "", // if empty input, send empty string
-                                loai: "'.LichThue::KH_HOCVIEN.'"
+                                loai: "' . LichThue::KH_HOCVIEN . '"
                             };
                         }'),
                         'processResults' => new JsExpression('function(data) {
@@ -171,39 +175,39 @@ use yii\web\JsExpression;
                 ],
             ])->label(false); ?>
         </div>
-		<div class="col-md-2">
-			<?= $form->field($model, 'id_xe')->dropDownList(LichThue::getDsXeCamUng(), ['prompt'=>'-Tất cả-']) ?>
-		</div>
-		<div class="col-md-2">
-		<?= $form->field($model, 'ngay_bat_dau')->widget(DatePicker::classname(), [
-                         'options' => [
-                             'placeholder' => 'Ngày thuê ...',
-                             'autocomplete' => 'off'
-                         ],
-                         'pluginOptions' => [
-                         'autoclose' => true,
-                         'format' => 'dd/mm/yyyy',
-                         'zIndexOffset'=>'9999',
-                         'todayHighlight'=>true,
-                         'todayBtn'=>true
-                  ]
-           ]); ?>
+        <div class="col-md-2">
+            <?= $form->field($model, 'id_xe')->dropDownList(LichThue::getDsXeCamUng(), ['prompt' => '-Tất cả-']) ?>
         </div>
-		<div class="col-md-2">
-			<?= $form->field($model, 'trang_thai')->dropDownList(LichThue::getDmTrangThai(), ['prompt'=>'-Tất cả-']) ?>
-		</div>
-		<?php if (!Yii::$app->request->isAjax){ ?>
-    	<div class="col-md-4">
-    		<label>&nbsp;</label>
-    	  	<div class="form-group">
-    	        <?= Html::submitButton('Tìm kiếm',['class' => 'btn btn-primary']) ?>
-    	        <?= Html::resetButton('Xóa TK', ['class' => 'btn btn-outline-secondary']) ?>
-    	    </div>
-    	</div>
-    	<?php } ?>
-	</div>
-	
+        <div class="col-md-2">
+            <?= $form->field($model, 'ngay_bat_dau')->widget(DatePicker::classname(), [
+                'options' => [
+                    'placeholder' => 'Ngày thuê ...',
+                    'autocomplete' => 'off'
+                ],
+                'pluginOptions' => [
+                    'autoclose' => true,
+                    'format' => 'dd/mm/yyyy',
+                    'zIndexOffset' => '9999',
+                    'todayHighlight' => true,
+                    'todayBtn' => true
+                ]
+            ]); ?>
+        </div>
+        <div class="col-md-2">
+            <?= $form->field($model, 'trang_thai')->dropDownList(LichThue::getDmTrangThai(), ['prompt' => '-Tất cả-']) ?>
+        </div>
+        <?php if (!Yii::$app->request->isAjax) { ?>
+            <div class="col-md-4">
+                <label>&nbsp;</label>
+                <div class="form-group">
+                    <?= Html::submitButton('Tìm kiếm', ['class' => 'btn btn-primary']) ?>
+                    <?= Html::resetButton('Xóa TK', ['class' => 'btn btn-outline-secondary']) ?>
+                </div>
+            </div>
+        <?php } ?>
+    </div>
+
 
     <?php ActiveForm::end(); ?>
-    
+
 </div>

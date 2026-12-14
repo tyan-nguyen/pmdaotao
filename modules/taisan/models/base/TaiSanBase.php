@@ -396,6 +396,19 @@ class TaiSanBase extends CpTaiSan
     }
 
     /**
+     * Quan hệ tới danh sách file hình ảnh của tài sản trong bảng kho_file (sắp xếp theo thứ tự tải lên).
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getHinhAnhs()
+    {
+        return $this->hasMany(File::class, ['id_doi_tuong' => 'id'])
+            ->andOnCondition(['doi_tuong' => self::MODEL_ID])
+            ->andWhere(['in', 'LOWER(file_type)', ['jpg', 'jpeg', 'png', 'gif', 'webp']])
+            ->orderBy(['id' => SORT_ASC]);
+    }
+
+    /**
      * Đồng bộ danh sách chi tiết từ form Tài sản vào bảng cp_tai_san_chi_tiet.
      * - Chỉ lưu các dòng có nhập gia_tri.
      * - Cho phép nhiều dòng cùng chi_tiet_id trên cùng 1 tài sản.

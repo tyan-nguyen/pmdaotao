@@ -87,6 +87,57 @@ return [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
     ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'Hình ảnh',
+        'format' => 'raw',
+        'hiddenFromExport' => true,
+        'value' => function ($model) {
+            $images = $model->getListHinhAnhItems();
+            if (empty($images)) {
+                return '<span class="badge bg-light text-muted border">Chưa có ảnh</span>';
+            }
+
+            $first = $images[0];
+            $galleryGroup = 'taisan-gallery-' . $model->id;
+            $assetPrefix = ($model->ma_tai_san ? "[{$model->ma_tai_san}] " : '') . $model->ten_tai_san;
+            $firstCaption = trim($assetPrefix . ($first['caption'] ? ' - ' . $first['caption'] : ''));
+
+            $html = Html::a(
+                Html::img($first['url'], [
+                    'alt' => $model->ten_tai_san,
+                    'class' => 'img-fluid rounded border shadow-sm',
+                    'style' => 'width:55px;height:42px;object-fit:cover;cursor:pointer;',
+                ]),
+                $first['url'],
+                [
+                    'data-fancybox' => $galleryGroup,
+                    'data-caption' => $firstCaption,
+                    'data-pjax' => '0',
+                    'title' => 'Bấm để phóng to hình ảnh',
+                ]
+            );
+
+            $total = count($images);
+            if ($total > 1) {
+                $html .= '<div class="mt-1"><span class="badge bg-light text-dark border" style="font-size:10px;">' . $total . ' ảnh</span></div>';
+                for ($i = 1; $i < $total; $i++) {
+                    $img = $images[$i];
+                    $cap = trim($assetPrefix . ($img['caption'] ? ' - ' . $img['caption'] : ''));
+                    $html .= Html::a('', $img['url'], [
+                        'data-fancybox' => $galleryGroup,
+                        'data-caption' => $cap,
+                        'data-pjax' => '0',
+                        'class' => 'd-none',
+                    ]);
+                }
+            }
+
+            return $html;
+        },
+        'headerOptions' => ['style' => 'width:90px;text-align:center'],
+        'contentOptions' => ['style' => 'min-width:90px;text-align:center'],
+    ],
     // [
     // 'class'=>'\kartik\grid\DataColumn',
     // 'attribute'=>'id',

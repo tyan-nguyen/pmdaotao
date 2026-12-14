@@ -346,6 +346,7 @@ if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
         </div>
         
         <div class="col-md-3">
+        <?php if (!$model->isLichTachCon()): ?>
         	<label>Trạng thái: <?= $model->trangThaiThanhToanWithBadge ?></label><br/>
         	<?= Html::a('<i class="fas fa-dollar-sign"></i> T.T tất cả', '/thuexe/phieu-thu/thanh-toan?type=all&idlich='.$model->id, [
                 'title' => 'Thanh toán 100%',
@@ -363,9 +364,75 @@ if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
                 'data-bs-toggle' => 'tooltip',
                 'style'=>'color:white'
             ])?>
+        <?php else: ?>
+            <label>Thanh toán:</label><br/>
+            <?= Html::a(
+                '<i class="fa fa-link me-1"></i>Theo lịch gốc #' . (int)$model->id_lich_goc,
+                ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
+                ['class' => 'btn btn-info text-white', 'role' => 'modal-remote']
+            ) ?>
+        <?php endif; ?>
         </div>
         <?php } ?>
   </div>
+
+  <?php if (!$model->isNewRecord && $model->trang_thai === LichThue::TT_CHODOILICH): ?>
+    <div class="alert alert-info mb-2">
+        <i class="fa fa-clock-o me-1"></i> Lịch thuê này đang ở trạng thái <strong>Chờ đổi lịch</strong> (đã thanh toán, chưa tính vào calendar). Khi khách chốt thời gian mới, anh/chị có thể chỉnh lại ngày/giờ và đổi trạng thái về <strong>Xuất phiếu</strong>, hoặc bấm 
+        <?= Html::a('<i class="fa fa-code-branch me-1"></i>Tách lịch', ['/thuexe/lich-thue/tach-lich', 'id' => $model->id], ['class' => 'btn btn-xs btn-primary ms-1', 'role' => 'modal-remote']) ?>.
+    </div>
+  <?php endif; ?>
+
+  <?php if (!$model->isNewRecord && $model->isLichTachCon() && $model->lichGoc): ?>
+    <?php $lichGoc = $model->lichGoc; ?>
+    <div class="alert alert-info mb-2">
+        <i class="fa fa-level-up-alt me-1"></i>
+        Lịch thuê này được tách từ <strong>Lịch gốc #<?= (int)$lichGoc->id ?></strong>
+        (<?= $lichGoc->xe ? Html::encode($lichGoc->xe->tenXeShort2) : '' ?>,
+        <?= CustomFunc::convertYMDHISToDMYHI($lichGoc->thoi_gian_bat_dau) ?> → <?= CustomFunc::convertYMDHISToDMYHI($lichGoc->thoi_gian_ket_thuc) ?>,
+        tổng <?= round((float)$lichGoc->so_gio, 2) ?>h, đã TT: <strong><?= number_format((float)$lichGoc->tienDaThanhToan) ?> đồng</strong>).
+        Không cần lập phiếu thu mới trên lịch tách.
+        <?= Html::a('<i class="fa fa-external-link-alt ms-1"></i> Mở lịch gốc', ['/thuexe/lich-thue/update', 'id' => $lichGoc->id], ['class' => 'btn btn-xs btn-outline-primary ms-2', 'role' => 'modal-remote']) ?>
+    </div>
+    <?= $lichGoc->phieuThus != null ? $this->render('_phieu_thu', ['model' => $lichGoc]) : '' ?>
+  <?php endif; ?>
+
+  <?php if (!$model->isNewRecord && !$model->isLichTachCon() && ($model->trang_thai === LichThue::TT_TACHLICH || $model->hasLichTachConHieuLuc())): ?>
+    <?php CardWidget::begin(['title' => 'DANH SÁCH LỊCH TÁCH CON (' . round($model->getTongGioDaTach(), 2) . ' / ' . round((float)$model->so_gio, 2) . ' giờ)']) ?>
+        <table class="table table-sm table-bordered mb-2">
+            <thead class="table-light">
+                <tr>
+                    <th>#ID</th>
+                    <th>Xe thuê</th>
+                    <th>Thời gian</th>
+                    <th class="text-center">Số giờ</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th>Ghi chú</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($model->lichTachs as $childItem): ?>
+                    <tr>
+                        <td>#<?= (int)$childItem->id ?></td>
+                        <td><?= $childItem->xe ? Html::encode($childItem->xe->tenXeShort2) : '-' ?></td>
+                        <td><?= CustomFunc::convertYMDHISToDMYHI($childItem->thoi_gian_bat_dau) ?> → <?= CustomFunc::convertYMDHISToDMYHI($childItem->thoi_gian_ket_thuc) ?></td>
+                        <td class="text-center fw-bold"><?= round((float)$childItem->so_gio, 2) ?>h</td>
+                        <td class="text-center"><?= LichThue::getDmTrangThaiLabelWithBadge($childItem->trang_thai) ?></td>
+                        <td><?= Html::encode($childItem->ghi_chu) ?></td>
+                        <td class="text-center">
+                            <?= Html::a('<i class="fa fa-folder-open"></i> Chi tiết', ['/thuexe/lich-thue/update', 'id' => $childItem->id], ['class' => 'btn btn-xs btn-outline-primary', 'role' => 'modal-remote']) ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php if ($model->canTachLich()): ?>
+            <?= Html::a('<i class="fa fa-code-branch me-1"></i>Tách thêm lịch (còn ' . round($model->getSoGioConLaiDeTach(), 2) . 'h)', ['/thuexe/lich-thue/tach-lich', 'id' => $model->id], ['class' => 'btn btn-sm btn-primary', 'role' => 'modal-remote']) ?>
+        <?php endif; ?>
+    <?php CardWidget::end() ?>
+  <?php endif; ?>
+
   <?= (!$model->isNewRecord && $model->phieuThus!=null) ? $this->render('_phieu_thu', ['model'=>$model]) : '' ?>
  
   	<span><?= Html::img('/uploads/icons/info.png', ['width'=>30]) ?></span>

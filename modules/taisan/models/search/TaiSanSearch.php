@@ -42,7 +42,7 @@ class TaiSanSearch extends TaiSan
      */
     public function search($params, $cusomSearch = NULL)
     {
-        $query = TaiSan::find()->with(['parent', 'children', 'viTri', 'loaiTaiSan', 'danhMuc', 'phongBan', 'nguoiChiuTrachNhiem', 'nhaCungCap']);
+        $query = TaiSan::find()->with(['parent', 'children', 'viTri', 'loaiTaiSan', 'danhMuc', 'phongBan', 'nguoiChiuTrachNhiem', 'nhaCungCap', 'hinhAnhs']);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

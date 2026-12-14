@@ -183,11 +183,18 @@ return [
         'label'=>'Thành tiền',
         'width'=>'70',
         'value'=>function($model){
-            return $model->tongTien;
+            return $model->isLichTachCon() ? 0 : $model->tongTien;
+        },
+        'content' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return '<span class="badge bg-light text-primary border">Theo lịch #' . (int)$model->id_lich_goc . '</span>';
+            }
+            return number_format((float)$model->tongTien, 0, ',', '.');
         },
         'contentOptions' => ['style' => 'text-align:right;font-weight:bold'],
-        'format' => ['decimal', 0],
+        'format' => 'raw',
         'pageSummary' => true,
+        'pageSummaryFormat' => ['decimal', 0],
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
     ],
     [
@@ -195,13 +202,22 @@ return [
         'label'=>'Đã T.Toán',
         'width'=>'70',
         'value'=>function($model){
-            return $model->tienDaThanhToan;
+            return $model->isLichTachCon() ? 0 : $model->tienDaThanhToan;
         },
-        //'contentOptions' => ['style' => 'text-align:right'],
-        'format' => ['decimal', 0],
+        'content' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return '<span class="badge bg-light text-success border">Đã TT ở #' . (int)$model->id_lich_goc . '</span>';
+            }
+            return number_format((float)$model->tienDaThanhToan, 0, ',', '.');
+        },
+        'format' => 'raw',
         'pageSummary' => true,
+        'pageSummaryFormat' => ['decimal', 0],
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
         'contentOptions' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return ['style' => 'text-align:right;'];
+            }
             $cls = '';
             if($model->tienDaThanhToan > $model->tongTien){
                 $cls = 'tien-thua';
@@ -215,9 +231,13 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'attribute'=>'trang_thai',
         'value'=>function($model){
-            return LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
+            $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
+            if ($model->isLichTachCon()) {
+                $html .= '<div class="mt-1 small text-primary">Tách từ #' . (int)$model->id_lich_goc . '</div>';
+            }
+            return $html;
         },
-        'format'=>'html',
+        'format'=>'raw',
         'contentOptions' => ['style' => 'text-align:center'],
     ],
     [

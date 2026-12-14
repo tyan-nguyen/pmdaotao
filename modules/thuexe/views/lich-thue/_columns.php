@@ -14,7 +14,7 @@ return [
     [
         'class' => 'kartik\grid\ActionColumn',
         'header' => '',
-        'template' => '{chiTiet} {huyLich} {history} {delete}',
+        'template' => '{chiTiet} {choDoiLich} {tachLich} {huyLich} {history} {delete}',
         'dropdown' => true,
         'dropdownOptions' => ['class' => 'float-right'],
         'dropdownButton' => [
@@ -26,6 +26,10 @@ return [
         'urlCreator' => function ($action, $model, $key, $index) {
             if ($action === 'chiTiet') {
                 return Url::to(['update', 'id' => $key]);
+            } else if ($action === 'choDoiLich') {
+                return Url::to(['cho-doi-lich', 'id' => $key]);
+            } else if ($action === 'tachLich') {
+                return Url::to(['tach-lich', 'id' => $key]);
             } else if ($action === 'huyLich') {
                 return Url::to(['huy-lich', 'id' => $key]);
             } else if ($action === 'history') {
@@ -43,7 +47,33 @@ return [
                     'data-bs-toggle' => 'tooltip',
                 ]);
             },
+            'choDoiLich' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-clock-o text-info"></i> Chờ đổi lịch', $url, [
+                    'title' => 'Chuyển sang trạng thái Chờ đổi lịch',
+                    'role' => 'modal-remote',
+                    'class' => 'btn ripple btn-info dropdown-item text-info',
+                    'data-confirm' => false,
+                    'data-method' => false,
+                    'data-request-method' => 'post',
+                    'data-confirm-title' => 'Xác nhận chuyển Chờ đổi lịch?',
+                    'data-confirm-message' => 'Xác nhận chuyển lịch thuê #' . $model->id . ' sang trạng thái Chờ đổi lịch? (Lịch sẽ tạm gỡ khỏi calendar nhưng vẫn giữ doanh thu đã thanh toán)',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
+            },
+            'tachLich' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-code-branch text-primary"></i> Tách lịch', $url, [
+                    'title' => 'Tách thành nhiều lịch mới',
+                    'role' => 'modal-remote',
+                    'class' => 'btn ripple btn-primary dropdown-item text-primary',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
+            },
             'huyLich' => function ($url, $model, $key) {
+                $confirmMsg = $model->isLichTachCon()
+                    ? 'Bạn có chắc chắn muốn hủy lịch tách con này? (Quỹ giờ sẽ trả lại cho lịch gốc #' . (int)$model->id_lich_goc . ')'
+                    : 'Bạn có chắc chắn muốn hủy lịch thuê xe này? (Lưu ý: chỉ hủy được khi tổng thu/chi bằng 0)';
                 return Html::a('<i class="fa fa-ban text-danger"></i> Hủy lịch', $url, [
                     'title' => 'Hủy lịch thuê',
                     'role' => 'modal-remote',
@@ -52,7 +82,7 @@ return [
                     'data-method' => false,
                     'data-request-method' => 'post',
                     'data-confirm-title' => 'Xác nhận hủy lịch thuê?',
-                    'data-confirm-message' => 'Bạn có chắc chắn muốn hủy lịch thuê xe này? (Lưu ý: chỉ hủy được khi tổng thu/chi bằng 0)',
+                    'data-confirm-message' => $confirmMsg,
                     'data-bs-placement' => 'top',
                     'data-bs-toggle' => 'tooltip',
                 ]);
@@ -70,6 +100,12 @@ return [
         'visibleButtons' => [
             'view' => function ($model, $key, $index) {
                 return Yii::$app->params['showView'];
+            },
+            'choDoiLich' => function ($model, $key, $index) {
+                return $model->canChoDoiLich();
+            },
+            'tachLich' => function ($model, $key, $index) {
+                return $model->canTachLich();
             },
             'huyLich' => function ($model, $key, $index) {
                 return $model->trang_thai != LichThue::TT_HUYLICH;
@@ -118,10 +154,13 @@ return [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
     ],
-    // [
-    // 'class'=>'\kartik\grid\DataColumn',
-    // 'attribute'=>'id',
-    // ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'Mã',
+        'attribute' => 'id',
+        'width' => '50px',
+        'contentOptions' => ['style' => 'text-align:center'],
+    ],
     [
         'class' => '\kartik\grid\DataColumn',
         'label' => 'Hình ảnh',
@@ -222,8 +261,21 @@ return [
         'attribute' => 'so_gio',
         'width' => '50px',
         'contentOptions' => ['style' => 'text-align:center'],
-        'format' => ['decimal', 1],
+        'value' => function ($model) {
+            return in_array($model->trang_thai, [LichThue::TT_TACHLICH, LichThue::TT_HUYLICH], true) ? 0 : $model->so_gio;
+        },
+        'content' => function ($model) {
+            if ($model->trang_thai === LichThue::TT_TACHLICH) {
+                return '<span class="text-muted text-decoration-line-through">' . number_format((float)$model->so_gio, 1) . '</span>';
+            }
+            if ($model->trang_thai === LichThue::TT_HUYLICH) {
+                return '<span class="text-danger text-decoration-line-through">' . number_format((float)$model->so_gio, 1) . '</span>';
+            }
+            return number_format((float)$model->so_gio, 1);
+        },
+        'format' => 'raw',
         'pageSummary' => true,
+        'pageSummaryFormat' => ['decimal', 1],
         'pageSummaryOptions' => ['class' => 'text-center text-end'],
     ],
     [
@@ -242,11 +294,22 @@ return [
         'label' => 'Thành tiền',
         'width' => '70',
         'value' => function ($model) {
-            return $model->tongTien;
+            return $model->isLichTachCon() ? 0 : $model->tongTien;
+        },
+        'content' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return Html::a(
+                    '<span class="badge bg-light text-primary border">Theo lịch #' . (int)$model->id_lich_goc . '</span>',
+                    ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
+                    ['role' => 'modal-remote', 'title' => 'Xem lịch gốc #' . (int)$model->id_lich_goc]
+                );
+            }
+            return number_format((float)$model->tongTien, 0, ',', '.');
         },
         'contentOptions' => ['style' => 'text-align:right;font-weight:bold'],
-        'format' => ['decimal', 0],
+        'format' => 'raw',
         'pageSummary' => true,
+        'pageSummaryFormat' => ['decimal', 0],
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
     ],
     [
@@ -254,13 +317,26 @@ return [
         'label' => 'Đã T.Toán',
         'width' => '70',
         'value' => function ($model) {
-            return $model->tienDaThanhToan;
+            return $model->isLichTachCon() ? 0 : $model->tienDaThanhToan;
         },
-        //'contentOptions' => ['style' => 'text-align:right'],
-        'format' => ['decimal', 0],
+        'content' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return Html::a(
+                    '<span class="badge bg-light text-success border">Đã TT ở #' . (int)$model->id_lich_goc . '</span>',
+                    ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
+                    ['role' => 'modal-remote', 'title' => 'Xem lịch gốc #' . (int)$model->id_lich_goc]
+                );
+            }
+            return number_format((float)$model->tienDaThanhToan, 0, ',', '.');
+        },
+        'format' => 'raw',
         'pageSummary' => true,
+        'pageSummaryFormat' => ['decimal', 0],
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
         'contentOptions' => function ($model) {
+            if ($model->isLichTachCon()) {
+                return ['style' => 'text-align:right;'];
+            }
             $cls = '';
             if ($model->tienDaThanhToan > $model->tongTien) {
                 $cls = 'tien-thua';
@@ -274,9 +350,22 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'trang_thai',
         'value' => function ($model) {
-            return LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
+            $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
+            if ($model->isLichTachCon()) {
+                $html .= '<div class="mt-1 small">' . Html::a(
+                    '<i class="fa fa-level-up-alt me-1"></i>Tách từ #' . (int)$model->id_lich_goc,
+                    ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
+                    ['role' => 'modal-remote', 'class' => 'text-primary text-decoration-none']
+                ) . '</div>';
+            } elseif ($model->trang_thai === LichThue::TT_TACHLICH) {
+                $childCount = count(array_filter($model->lichTachs, function ($c) {
+                    return $c->trang_thai !== LichThue::TT_HUYLICH;
+                }));
+                $html .= '<div class="mt-1 small text-muted">' . $childCount . ' lịch (' . round($model->getTongGioDaTach(), 2) . '/' . round((float)$model->so_gio, 2) . 'h)</div>';
+            }
+            return $html;
         },
-        'format' => 'html',
+        'format' => 'raw',
         'contentOptions' => ['style' => 'text-align:center'],
     ],
     [

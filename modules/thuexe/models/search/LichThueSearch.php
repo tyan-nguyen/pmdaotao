@@ -19,7 +19,7 @@ class LichThueSearch extends LichThue
     public function rules()
     {
         return [
-            [['id', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
+            [['id', 'id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
             [['loai_giao_vien', 'loai_khach_hang', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc', 'trang_thai', 'ghi_chu', 'thoi_gian_tao', 'ngay_bat_dau', 'idHocVien', 'idKhachNgoai', 'idGiaoVien', 'idGiaoVienNgoai'], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
         ];
@@ -43,7 +43,7 @@ class LichThueSearch extends LichThue
      */
     public function search($params, $cusomSearch=NULL)
     {
-        $query = LichThue::find();
+        $query = LichThue::find()->with(['lichGoc', 'lichTachs', 'xe', 'nguoiTao']);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -71,6 +71,7 @@ class LichThueSearch extends LichThue
 		    
         	$query->andFilterWhere([
             'id' => $this->id,
+            'id_lich_goc' => $this->id_lich_goc,
             'id_giao_vien' => $this->id_giao_vien,
             'id_khach_hang' => $this->id_khach_hang,
             'id_xe' => $this->id_xe,
@@ -116,7 +117,7 @@ class LichThueSearch extends LichThue
      */
     public function searchPublic($params, $cusomSearch=NULL)
     {
-        $query = LichThue::find();
+        $query = LichThue::find()->with(['lichGoc', 'lichTachs', 'xe', 'nguoiTao']);
         
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

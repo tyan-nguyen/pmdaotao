@@ -599,6 +599,7 @@ class DemXe extends PtxXeDemXe
             if ($this->thoi_gian_bd && $this->thoi_gian_kt) {
                 $exists = LichThue::find()->alias('t')
                     ->andWhere(['t.id_xe' => $this->id_xe])
+                    ->andWhere(['or', ['t.trang_thai' => null], ['not in', 't.trang_thai', LichThue::getTrangThaiKhongChiemLich()]])
                     ->andWhere(['<=', 't.thoi_gian_bat_dau', $end])
                     ->andWhere(['>=', 't.thoi_gian_ket_thuc', $start])
                     ->exists();
@@ -606,6 +607,7 @@ class DemXe extends PtxXeDemXe
                 $end = date('Y-m-d H:i:s');
                 $exists = LichThue::find()->alias('t')
                     ->andWhere(['t.id_xe' => $this->id_xe])
+                    ->andWhere(['or', ['t.trang_thai' => null], ['not in', 't.trang_thai', LichThue::getTrangThaiKhongChiemLich()]])
                     ->andWhere(['<=', 't.thoi_gian_bat_dau', $end])
                     ->andWhere(['>=', 't.thoi_gian_ket_thuc', $start])
                     ->exists();
