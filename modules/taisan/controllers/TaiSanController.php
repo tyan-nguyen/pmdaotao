@@ -47,14 +47,14 @@ class TaiSanController extends Controller
     public function actionIndex()
     {
         $searchModel = new TaiSanSearch();
-        if (isset($_POST['search']) && $_POST['search'] != null) {
+        /* if (isset($_POST['search']) && $_POST['search'] != null) {
             $dataProvider = $searchModel->search(Yii::$app->request->post(), $_POST['search']);
         } else if ($searchModel->load(Yii::$app->request->post())) {
             $searchModel = new TaiSanSearch(); // "reset"
             $dataProvider = $searchModel->search(Yii::$app->request->post());
-        } else {
-            $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        }
+        } else { */
+        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

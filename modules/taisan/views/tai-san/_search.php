@@ -27,7 +27,7 @@ use yii\widgets\ActiveForm;
 
   <?php $form = ActiveForm::begin([
     'id' => 'myFilterForm',
-    'method' => 'post',
+    'method' => 'GET',
     'options' => [
       'class' => 'myFilterForm'
     ]
