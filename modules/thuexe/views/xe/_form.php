@@ -96,13 +96,6 @@ if (empty($model->ma_mau)) {
             ) ?>
         </div>
 
-        <div class="col-lg-2 col-md-6">
-            <?= $form->field($model, 'loai_nhien_lieu')->dropDownList(
-                Xe::getDmLoaiNhienLieu(),
-                ['prompt' => '-- Chọn loại nhiên liệu --']
-            ) ?>
-        </div>
-
         <div class="col-lg-3 col-md-6">
             <?= $form->field($model, 'ngay_dang_kiem')->widget(DatePicker::classname(), [
                 'options' => [
@@ -196,7 +189,12 @@ if (empty($model->ma_mau)) {
         <div class="col-lg-3 col-md-3">
             <?= $form->field($model, 'imei_gps')->textInput(['maxlength' => true, 'placeholder' => 'Nhập số IMEI GPS...']) ?>
         </div>
-
+        <div class="col-lg-2 col-md-6">
+            <?= $form->field($model, 'loai_nhien_lieu')->dropDownList(
+                Xe::getDmLoaiNhienLieu(),
+                ['prompt' => '-- Chọn loại nhiên liệu --']
+            ) ?>
+        </div>
         <div class="col-lg-5 col-md-3">
             <?= $form->field($model, 'ghi_chu')->textarea(['rows' => 2]) ?>
         </div>
