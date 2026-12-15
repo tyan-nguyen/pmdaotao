@@ -70,25 +70,31 @@ return [
         'attribute' => 'link_capture',
         'format' => 'raw',
         'header' => 'Ảnh camera',
-        'width' => '90px',
+        'width' => '130px',
         'contentOptions' => ['class' => 'text-center'],
         'value' => function ($model) {
-            $imgUrl = $model->getImageUrl();
-            if ($imgUrl) {
-                $caption = 'Lượt đổ xăng #' . $model->id . ' - Xe ' . ($model->xe ? $model->xe->bien_so_xe : '') . ' (' . ($model->thoi_gian_thuc_hien ? date('d/m/Y H:i', strtotime($model->thoi_gian_thuc_hien)) : '') . ')';
-                return Html::a(
-                    Html::img($imgUrl, [
-                        'class' => 'rounded border shadow-sm',
-                        'style' => 'width: 50px; height: 35px; object-fit: cover; cursor: pointer;'
-                    ]),
-                    $imgUrl,
-                    [
-                        'data-fancybox' => 'gallery',
-                        'data-caption' => $caption,
-                        'data-pjax' => '0',
-                        'title' => 'Bấm để phóng to toàn màn hình',
-                    ]
-                );
+            $images = $model->getImageUrls();
+            if (!empty($images)) {
+                $baseCaption = 'Lượt đổ xăng #' . $model->id . ' - Xe ' . ($model->xe ? $model->xe->bien_so_xe : '') . ' (' . ($model->thoi_gian_thuc_hien ? date('d/m/Y H:i', strtotime($model->thoi_gian_thuc_hien)) : '') . ')';
+                $galleryId = 'gallery-xacnhan-' . $model->id;
+                $thumbs = [];
+                foreach ($images as $img) {
+                    $thumbs[] = Html::a(
+                        Html::img($img['url'], [
+                            'alt' => $img['label'],
+                            'class' => 'rounded border shadow-sm',
+                            'style' => 'width: 48px; height: 35px; object-fit: cover; cursor: pointer;',
+                        ]),
+                        $img['url'],
+                        [
+                            'data-fancybox' => $galleryId,
+                            'data-caption' => $img['label'] . ' - ' . $baseCaption,
+                            'data-pjax' => '0',
+                            'title' => $img['label'] . ' - Bấm để phóng to toàn màn hình',
+                        ]
+                    );
+                }
+                return '<div class="d-flex justify-content-center align-items-center gap-1">' . implode('', $thumbs) . '</div>';
             }
             return '<span class="badge bg-light text-muted border">Chưa có ảnh</span>';
         }

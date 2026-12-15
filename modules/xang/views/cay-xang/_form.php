@@ -28,18 +28,24 @@ use yii\widgets\ActiveForm;
     </div>
 
     <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <?= $form->field($model, 'dung_tich_chua')->textInput([
                 'type' => 'number',
                 'step' => '0.01',
                 'placeholder' => 'VD: 5000 (lít) - Dung tích tối đa của bồn chứa'
             ]) ?>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <?= $form->field($model, 'link_api_capture')->textInput([
                 'maxlength' => true,
                 'placeholder' => 'VD: http://192.168.1.100:8000/api/external/v1/capture'
-            ])->hint('URL API gọi chụp hình từ camera cây xăng khi phát sinh lượt đổ xăng.') ?>
+            ])->hint('URL API camera 1 (gọi đồng thời với camera 2).') ?>
+        </div>
+        <div class="col-md-4">
+            <?= $form->field($model, 'link_api_capture_2')->textInput([
+                'maxlength' => true,
+                'placeholder' => 'VD: http://192.168.1.101:8000/api/external/v1/capture'
+            ])->hint('URL API camera 2 (gọi đồng thời với camera 1).') ?>
         </div>
     </div>
 

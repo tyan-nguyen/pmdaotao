@@ -25,6 +25,7 @@ use Yii;
  * @property string|null $thoi_gian_xac_nhan
  * @property string|null $noi_dung_xac_nhan
  * @property string|null $link_capture
+ * @property string|null $link_capture_2
  *
  * @property PtxXeCayXang $cayXang
  * @property PtxXe $xe
@@ -54,7 +55,7 @@ class PtxXeDoXang extends \yii\db\ActiveRecord
             [['thoi_gian_thuc_hien', 'thoi_gian_tao', 'thoi_gian_xac_nhan'], 'safe'],
             [['ghi_chu', 'noi_dung_xac_nhan'], 'string'],
             [['trang_thai_xac_nhan', 'ma_phieu'], 'string', 'max' => 20],
-            [['link_capture'], 'string', 'max' => 250],
+            [['link_capture', 'link_capture_2'], 'string', 'max' => 250],
             [['id_cay_xang'], 'exist', 'skipOnError' => true, 'targetClass' => PtxXeCayXang::class, 'targetAttribute' => ['id_cay_xang' => 'id']],
             [['id_xe'], 'exist', 'skipOnError' => true, 'targetClass' => PtxXe::class, 'targetAttribute' => ['id_xe' => 'id']],
         ];
@@ -83,7 +84,8 @@ class PtxXeDoXang extends \yii\db\ActiveRecord
             'id_nhan_vien_xac_nhan' => 'Người xác nhận',
             'thoi_gian_xac_nhan' => 'Thời gian xác nhận',
             'noi_dung_xac_nhan' => 'Nội dung xác nhận',
-            'link_capture' => 'Ảnh chụp camera',
+            'link_capture' => 'Ảnh chụp camera 1',
+            'link_capture_2' => 'Ảnh chụp camera 2',
         ];
     }
 

@@ -113,7 +113,8 @@ class DoXangController extends Controller
                         Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
             } else if ($model->load($request->post()) && $model->save()) {
-                $imgMsg = !empty($model->link_capture) ? ' (Đã chụp ảnh từ camera cây xăng)' : '';
+                $imgCount = count($model->getImageUrls());
+                $imgMsg = $imgCount > 0 ? " (Đã chụp {$imgCount} ảnh từ camera cây xăng)" : '';
                 return [
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Thêm mới lượt đổ xăng",
@@ -249,9 +250,10 @@ class DoXangController extends Controller
         $model = $this->findModel($id);
 
         if ($model->chupAnhCamera()) {
+            $imgCount = count($model->getImageUrls());
             return [
                 'success' => true,
-                'message' => 'Chụp lại ảnh camera thành công!',
+                'message' => "Chụp lại ảnh camera thành công ({$imgCount} ảnh)!",
                 'forceReload' => '#crud-datatable-pjax'
             ];
         }

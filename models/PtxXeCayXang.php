@@ -15,6 +15,7 @@ use Yii;
  * @property string|null $loai_nhien_lieu
  * @property string|null $ghi_chu
  * @property string|null $link_api_capture
+ * @property string|null $link_api_capture_2
  * @property string|null $thoi_gian_tao
  * @property int|null $nguoi_tao
  *
@@ -45,7 +46,8 @@ class PtxXeCayXang extends \yii\db\ActiveRecord
             [['ma_cay_xang', 'loai_nhien_lieu'], 'string', 'max' => 20],
             [['loai_nhien_lieu'], 'default', 'value' => 'XANG'],
             [['ten_cay_xang'], 'string', 'max' => 100],
-            [['link_api_capture'], 'string', 'max' => 250],
+            [['link_api_capture', 'link_api_capture_2'], 'string', 'max' => 250],
+            [['link_api_capture_2'], 'default', 'value' => null],
         ];
     }
 
@@ -62,7 +64,8 @@ class PtxXeCayXang extends \yii\db\ActiveRecord
             'dung_tich_chua' => 'Dung tích bồn (lít)',
             'loai_nhien_lieu' => 'Loại nhiên liệu',
             'ghi_chu' => 'Ghi chú',
-            'link_api_capture' => 'Link API chụp ảnh',
+            'link_api_capture' => 'Link API chụp ảnh 1',
+            'link_api_capture_2' => 'Link API chụp ảnh 2',
             'thoi_gian_tao' => 'Thời gian tạo',
             'nguoi_tao' => 'Người tạo',
         ];

@@ -19,7 +19,7 @@ class CayXangSearch extends CayXang
     {
         return [
             [['id', 'nguoi_tao'], 'integer'],
-            [['ma_cay_xang', 'ten_cay_xang', 'loai_nhien_lieu', 'ghi_chu', 'link_api_capture', 'thoi_gian_tao'], 'safe'],
+            [['ma_cay_xang', 'ten_cay_xang', 'loai_nhien_lieu', 'ghi_chu', 'link_api_capture', 'link_api_capture_2', 'thoi_gian_tao'], 'safe'],
         ];
     }
 
@@ -66,6 +66,7 @@ class CayXangSearch extends CayXang
         $query->andFilterWhere(['like', 'ma_cay_xang', $this->ma_cay_xang])
             ->andFilterWhere(['like', 'ten_cay_xang', $this->ten_cay_xang])
             ->andFilterWhere(['like', 'link_api_capture', $this->link_api_capture])
+            ->andFilterWhere(['like', 'link_api_capture_2', $this->link_api_capture_2])
             ->andFilterWhere(['like', 'ghi_chu', $this->ghi_chu]);
 
         return $dataProvider;

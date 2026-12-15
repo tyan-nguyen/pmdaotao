@@ -32,6 +32,11 @@ use yii\widgets\DetailView;
                 'format' => 'raw',
                 'value' => !empty($model->link_api_capture) ? '<code>' . \yii\helpers\Html::encode($model->link_api_capture) . '</code>' : '<span class="text-muted">Chưa cấu hình</span>',
             ],
+            [
+                'attribute' => 'link_api_capture_2',
+                'format' => 'raw',
+                'value' => !empty($model->link_api_capture_2) ? '<code>' . \yii\helpers\Html::encode($model->link_api_capture_2) . '</code>' : '<span class="text-muted">Chưa cấu hình</span>',
+            ],
             'ghi_chu:ntext',
             [
                 'attribute' => 'thoi_gian_tao',

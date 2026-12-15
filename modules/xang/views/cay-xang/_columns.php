@@ -139,10 +139,18 @@ return [
     [
         'class' => 'kartik\grid\DataColumn',
         'attribute' => 'link_api_capture',
+        'header' => 'API Camera (1 & 2)',
         'format' => 'raw',
         'value' => function ($model) {
+            $lines = [];
             if (!empty($model->link_api_capture)) {
-                return '<span style="color:red">' . \yii\helpers\Html::encode($model->link_api_capture) . '</span>';
+                $lines[] = '<div><span class="badge bg-info text-dark me-1">Cam 1</span><span style="color:red">' . \yii\helpers\Html::encode($model->link_api_capture) . '</span></div>';
+            }
+            if (!empty($model->link_api_capture_2)) {
+                $lines[] = '<div class="mt-1"><span class="badge bg-info text-dark me-1">Cam 2</span><span style="color:red">' . \yii\helpers\Html::encode($model->link_api_capture_2) . '</span></div>';
+            }
+            if (!empty($lines)) {
+                return implode('', $lines);
             }
             return '<span class="text-muted">Chưa cấu hình</span>';
         }
