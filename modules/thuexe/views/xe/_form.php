@@ -97,22 +97,6 @@ if (empty($model->ma_mau)) {
         </div>
 
         <div class="col-lg-3 col-md-6">
-            <?= $form->field($model, 'ngay_dang_kiem')->widget(DatePicker::classname(), [
-                'options' => [
-                    'placeholder' => 'Ngày đăng kiểm...',
-                    'autocomplete' => 'off'
-                ],
-                'pluginOptions' => [
-                    'autoclose' => true,
-                    'format' => 'dd/mm/yyyy',
-                    'zIndexOffset' => '9999',
-                    'todayHighlight' => true,
-                    'todayBtn' => true
-                ]
-            ]); ?>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
             <label>&nbsp;</label>
             <?= $form->field($model, 'la_xe_cu')->checkbox() ?>
         </div>
@@ -126,7 +110,7 @@ if (empty($model->ma_mau)) {
         </div>
 
 
-        <div class="col-lg-3 col-md-6">
+        <div class="col-lg-2 col-md-4">
             <?= $form->field($model, 'mau_sac')->textInput(['maxlength' => true, 'placeholder' => 'Ví dụ: Trắng - Đen, Đỏ...']) ?>
         </div>
 
@@ -156,7 +140,10 @@ if (empty($model->ma_mau)) {
                 <span style="color:var(--primary-bg-color); font-size:13px;">Không sử dụng màu</span>
             </label>
         </div>
-
+    </div>
+    <?php CardWidget::end() ?>
+    <?php CardWidget::begin(['title' => 'Thông tin quản lý']) ?>
+    <div class="row">
         <div class="col-lg-2 col-md-6">
             <?= $form->field($model, 'so_hoa_don')->textInput(['maxlength' => true]) ?>
         </div>
@@ -166,7 +153,7 @@ if (empty($model->ma_mau)) {
         <div class="col-lg-2 col-md-6">
             <?= $form->field($model, 'so_km_ban_dau')->textInput(['maxlength' => true]) ?>
         </div>
-        <div class="col-lg-3 col-md-6">
+        <div class="col-lg-2 col-md-4">
             <label for="ngay_cap_nhat_km">Ngày cập nhật KM</label>
             <?= Html::textInput(
                 'ngay_cap_nhat_km',
@@ -174,29 +161,50 @@ if (empty($model->ma_mau)) {
                 ['class' => 'form-control', 'disabled' => true]
             ) ?>
         </div>
-        <div class="col-lg-6 col-md-6">
+        <div class="col-lg-3 col-md-6">
+            <?= $form->field($model, 'ngay_dang_kiem')->widget(DatePicker::classname(), [
+                'options' => [
+                    'placeholder' => 'Ngày đăng kiểm...',
+                    'autocomplete' => 'off'
+                ],
+                'pluginOptions' => [
+                    'autoclose' => true,
+                    'format' => 'dd/mm/yyyy',
+                    'zIndexOffset' => '9999',
+                    'todayHighlight' => true,
+                    'todayBtn' => true
+                ]
+            ]); ?>
+        </div>
+        <div class="col-lg-8 col-md-8">
             <?= $form->field($model, 'nha_cung_cap')->textInput(['maxlength' => true]) ?>
         </div>
-        <div class="col-lg-6 col-md-6">
-            <?= $form->field($model, 'dac_diem')->textInput(['maxlength' => true]) ?>
-        </div>
-        <div class="col-lg-2 col-md-3">
+
+        <div class="col-lg-2 col-md-2">
             <?= $form->field($model, 'nam_san_xuat')->textInput(['maxlength' => true]) ?>
         </div>
-        <div class="col-lg-2 col-md-3">
+        <div class="col-lg-2 col-md-2">
             <?= $form->field($model, 'nam_mua')->textInput(['maxlength' => true]) ?>
         </div>
+        <div class="col-lg-12 col-md-12">
+            <?= $form->field($model, 'dac_diem')->textInput(['maxlength' => true]) ?>
+        </div>
+
+    </div>
+    <?php CardWidget::end() ?>
+    <?php CardWidget::begin(['title' => 'Thông tin khác']) ?>
+    <div class="row">
         <div class="col-lg-3 col-md-3">
             <?= $form->field($model, 'imei_gps')->textInput(['maxlength' => true, 'placeholder' => 'Nhập số IMEI GPS...']) ?>
         </div>
-        <div class="col-lg-2 col-md-6">
+        <div class="col-lg-3 col-md-3">
             <?= $form->field($model, 'loai_nhien_lieu')->dropDownList(
                 Xe::getDmLoaiNhienLieu(),
                 ['prompt' => '-- Chọn loại nhiên liệu --']
             ) ?>
         </div>
-        <div class="col-lg-5 col-md-3">
-            <?= $form->field($model, 'ghi_chu')->textarea(['rows' => 2]) ?>
+        <div class="col-lg-6 col-md-6">
+            <?= $form->field($model, 'ghi_chu')->textInput() ?>
         </div>
     </div>
     <?php CardWidget::end() ?>
