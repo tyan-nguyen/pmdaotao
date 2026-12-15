@@ -41,6 +41,9 @@ $mapNlXe = ArrayHelper::map($allXe, 'id', function ($x) {
 
 // Danh sách nhân viên / người dùng từ bảng user
 $listUser = User::getList();
+
+$isDaXacNhan = !$model->isNewRecord && $model->isDaXacNhan();
+$canEditKho = $model->canEditKhoFields();
 ?>
 
 <style>
@@ -72,11 +75,26 @@ $listUser = User::getList();
         </div>
     <?php endif; ?>
 
+    <?php if ($isDaXacNhan): ?>
+        <?php if (!$canEditKho): ?>
+            <div class="alert alert-warning py-2 px-3 mb-3">
+                <i class="fa fa-lock me-1"></i>
+                <strong>Phiếu đã xác nhận:</strong> Bạn chỉ được phép chỉnh sửa các trường không ảnh hưởng tồn kho (Xe, Người đổ, Người trực, Thời gian, Ghi chú). Trường <strong>Trụ xăng/dầu</strong> và <strong>Số lít</strong> đã bị khóa (chỉ Superadmin mới có quyền thay đổi).
+            </div>
+        <?php else: ?>
+            <div class="alert alert-info py-2 px-3 mb-3">
+                <i class="fa fa-info-circle me-1"></i>
+                <strong>Phiếu đã xác nhận (Quyền Superadmin):</strong> Bạn có thể chỉnh sửa toàn bộ thông tin. Nếu thay đổi <strong>Trụ xăng/dầu</strong> hoặc <strong>Số lít</strong>, hệ thống sẽ tự động bù trừ tồn kho và cập nhật nhật ký kho.
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+
     <div class="row">
         <div class="col-md-6">
             <label class="control-label" for="do-xang-id_cay_xang">Chọn trụ xăng/dầu <span class="text-danger">*</span></label>
             <?= $form->field($model, 'id_cay_xang')->widget(Select2::classname(), [
                 'data' => $listCayXang,
+                'disabled' => !$canEditKho,
                 'options' => [
                     'placeholder' => '-- Chọn cây xăng --',
                     'id' => 'idcayxang'
@@ -165,6 +183,7 @@ $listUser = User::getList();
                 'min' => '0.01',
                 'placeholder' => 'VD: 45.50',
                 'required' => true,
+                'disabled' => !$canEditKho,
             ])->label('Số lít đổ <span class="text-danger">*</span>') ?>
         </div>
     </div>

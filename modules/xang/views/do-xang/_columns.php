@@ -8,6 +8,11 @@ return [
     [
         'class' => 'kartik\grid\CheckboxColumn',
         'width' => '20px',
+        'checkboxOptions' => function ($model) {
+            return !$model->canDelete()
+                ? ['disabled' => true, 'title' => 'Phiếu đã xác nhận - Chỉ Superadmin mới được xóa']
+                : [];
+        },
     ],
     [
         'class' => 'kartik\grid\SerialColumn',
@@ -26,6 +31,11 @@ return [
         ],
         'vAlign' => 'middle',
         'width' => '20px',
+        'visibleButtons' => [
+            'delete' => function ($model) {
+                return $model->canDelete();
+            },
+        ],
         'urlCreator' => function ($action, $model, $key, $index) {
             return Url::to([$action, 'id' => $key]);
         },

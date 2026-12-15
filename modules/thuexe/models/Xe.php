@@ -324,6 +324,7 @@ class Xe extends \app\models\PtxXe
             'nam_mua' => 'Năm mua',
             'imei_gps' => 'Số IMEI GPS',
             'id_don_vi_so_huu' => 'Đơn vị sở hữu',
+            'loai_nhien_lieu' => 'Loại nhiên liệu',
         ];
     }
     /**

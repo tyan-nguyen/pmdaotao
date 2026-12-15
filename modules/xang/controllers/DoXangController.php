@@ -158,6 +158,24 @@ class DoXangController extends Controller
             $model->thoi_gian_thuc_hien = CustomFunc::convertYMDHISToDMYHI($model->thoi_gian_thuc_hien);
         }
 
+        $saveWithTransaction = function () use ($model, $request) {
+            if (!$model->load($request->post())) {
+                return false;
+            }
+            $transaction = Yii::$app->db->beginTransaction();
+            try {
+                if ($model->save()) {
+                    $transaction->commit();
+                    return true;
+                }
+                $transaction->rollBack();
+                return false;
+            } catch (\Throwable $e) {
+                $transaction->rollBack();
+                throw $e;
+            }
+        };
+
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             if ($request->isGet) {
@@ -169,7 +187,7 @@ class DoXangController extends Controller
                     'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
                         Html::button('Lưu thay đổi', ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $model->save()) {
+            } else if ($saveWithTransaction()) {
                 return [
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Lượt đổ xăng #" . $model->id,
@@ -190,7 +208,7 @@ class DoXangController extends Controller
                 ];
             }
         } else {
-            if ($model->load($request->post()) && $model->save()) {
+            if ($saveWithTransaction()) {
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 return $this->render('update', [
@@ -208,7 +226,31 @@ class DoXangController extends Controller
     public function actionDelete($id)
     {
         $request = Yii::$app->request;
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+
+        if (!$model->canDelete()) {
+            $label = Html::encode($model->ma_phieu ?: ('#' . $model->id));
+            $msg = "Phiếu đổ xăng <strong>{$label}</strong> đã được giáo viên/tài xế xác nhận nên không thể xóa. Chỉ Superadmin mới có quyền xóa phiếu đã xác nhận!";
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Không thể xóa lượt đổ xăng',
+                    'content' => '<div class="text-danger"><i class="fa fa-exclamation-triangle fa-2x align-middle me-2"></i> ' . $msg . '</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            Yii::$app->session->setFlash('error', strip_tags($msg));
+            return $this->redirect(['index']);
+        }
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $model->delete();
+            $transaction->commit();
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            throw $e;
+        }
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -225,12 +267,47 @@ class DoXangController extends Controller
     public function actionBulkdelete()
     {
         $request = Yii::$app->request;
-        $pks = explode(',', $request->post('pks'));
-        foreach ($pks as $pk) {
-            $model = $this->findModel($pk);
-            if ($model) {
-                $model->delete();
+        $pks = array_filter(explode(',', (string)$request->post('pks')));
+        $blockedItems = [];
+        $deletedCount = 0;
+
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            foreach ($pks as $pk) {
+                $model = $this->findModel($pk);
+                if (!$model->canDelete()) {
+                    $blockedItems[] = Html::encode($model->ma_phieu ?: ('#' . $model->id));
+                    continue;
+                }
+                if ($model->delete()) {
+                    $deletedCount++;
+                }
             }
+            $transaction->commit();
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            throw $e;
+        }
+
+        if (!empty($blockedItems)) {
+            $msg = 'Không thể xóa các phiếu đã xác nhận: <strong>' . implode(', ', $blockedItems) . '</strong> (chỉ Superadmin mới có quyền xóa).';
+            if ($deletedCount > 0) {
+                $msg .= "<br><span class=\"text-success\">Đã xóa {$deletedCount} phiếu chưa xác nhận còn lại.</span>";
+            }
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                $res = [
+                    'title' => 'Thông báo xóa dữ liệu',
+                    'content' => '<div class="text-danger"><i class="fa fa-exclamation-triangle fa-2x align-middle me-2"></i> ' . $msg . '</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+                if ($deletedCount > 0) {
+                    $res['forceReload'] = '#crud-datatable-pjax';
+                }
+                return $res;
+            }
+            Yii::$app->session->setFlash('warning', strip_tags($msg));
+            return $this->redirect(['index']);
         }
 
         if ($request->isAjax) {
