@@ -1,4 +1,5 @@
 <?php
+
 use yii\helpers\Url;
 use app\custom\CustomFunc;
 use app\modules\thuexe\models\LichThue;
@@ -72,15 +73,15 @@ return [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
     ],
-        // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'id',
+    // [
+    // 'class'=>'\kartik\grid\DataColumn',
+    // 'attribute'=>'id',
     // ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'id_xe',
-        'value'=>function($model){
-            return $model->xe?$model->xe->tenXeShort2:'';
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'id_xe',
+        'value' => function ($model) {
+            return $model->xe ? $model->xe->tenXeShort2 : '';
         },
         'contentOptions' => function ($model) {
             return [
@@ -93,109 +94,66 @@ return [
         'class'=>'\kartik\grid\DataColumn',
         'attribute'=>'loai_giao_vien',
     ], */
+
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'id_giao_vien',
-        'value'=>function($model){
-            return $model->giaoVien?$model->giaoVien->ho_ten:'';
-        },
-        'label'=>'Ng. hướng dẫn',
-        'contentOptions' => function ($model) {
-            return [
-                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
-                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
-            ];
-        },
-        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
-    ],
-    /* [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'loai_khach_hang',
-    ], */
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'id_khach_hang',
-        'value'=>function($model){
-            return $model->khachHang?$model->khachHang->ho_ten:'';
-        },
-        'contentOptions' => function ($model) {
-            return [
-                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
-                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
-            ];
-        },
-        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
-    ],
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'label'=>'SĐT',
-        'value'=>function($model){
-            return $model->khachHang?$model->khachHang->so_dien_thoai:'';
-        },
-        'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang), 'style'=>'text-align:center'];
-        },
-        'width'=>'100px'
-    ], 
-    [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'thoi_gian_bat_dau',
-        'label'=>'ngày thuê',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'thoi_gian_bat_dau',
+        'label' => 'ngày thuê',
+        'value' => function ($model) {
             return CustomFunc::convertYMDHISToDMY($model->thoi_gian_bat_dau);
         },
         'contentOptions' => ['style' => 'text-align:center'],
-        'width'=>'100px',
+        'width' => '100px',
         'pageSummary' => 'Tổng cộng',
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'thoi_gian_bat_dau',
-        'label'=>'Giờ BĐ',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'thoi_gian_bat_dau',
+        'label' => 'Giờ BĐ',
+        'value' => function ($model) {
             return CustomFunc::convertYMDHISToHI($model->thoi_gian_bat_dau);
         },
         'contentOptions' => ['style' => 'text-align:center'],
-        
+
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'thoi_gian_ket_thuc',
-        'label'=>'Giờ KT',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'thoi_gian_ket_thuc',
+        'label' => 'Giờ KT',
+        'value' => function ($model) {
             return CustomFunc::convertYMDHISToHI($model->thoi_gian_ket_thuc);
         },
         'contentOptions' => ['style' => 'text-align:center'],
-        'width'=>'50px',
-        
+        'width' => '50px',
+
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'so_gio',
-        'width'=>'50px',
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'so_gio',
+        'width' => '50px',
         'contentOptions' => ['style' => 'text-align:center'],
         'format' => ['decimal', 1],
         'pageSummary' => true,
         'pageSummaryOptions' => ['class' => 'text-center text-end'],
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'don_gia',
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'don_gia',
         'format' => ['decimal', 0],
         'contentOptions' => ['style' => 'text-align:right'],
-        'value'=>function($model){
+        'value' => function ($model) {
             return $model->don_gia;
         },
-        'width'=>'70',
-        
-    ],    
-    
+        'width' => '70',
+
+    ],
+
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'label'=>'Thành tiền',
-        'width'=>'70',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'Thành tiền',
+        'width' => '70',
+        'value' => function ($model) {
             return $model->isLichTachCon() ? 0 : $model->tongTien;
         },
         'content' => function ($model) {
@@ -211,10 +169,10 @@ return [
         'pageSummaryOptions' => ['class' => 'text-right text-end'],
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'label'=>'Đã T.Toán',
-        'width'=>'70',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'Đã T.Toán',
+        'width' => '70',
+        'value' => function ($model) {
             return $model->isLichTachCon() ? 0 : $model->tienDaThanhToan;
         },
         'content' => function ($model) {
@@ -232,18 +190,18 @@ return [
                 return ['style' => 'text-align:right;'];
             }
             $cls = '';
-            if($model->tienDaThanhToan > $model->tongTien){
+            if ($model->tienDaThanhToan > $model->tongTien) {
                 $cls = 'tien-thua';
-            }else if($model->tienDaThanhToan == $model->tongTien){
+            } else if ($model->tienDaThanhToan == $model->tongTien) {
                 $cls = 'tien-du';
             }
             return ['class' => $cls, 'style' => 'text-align:right;font-weight:bold'];
         }
-        ],
+    ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'trang_thai',
-        'value'=>function($model){
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'trang_thai',
+        'value' => function ($model) {
             $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
             if ($model->isLichTachCon()) {
                 $html .= '<div class="mt-1 small text-primary">Tách từ #' . (int)$model->id_lich_goc . '</div>';
@@ -252,14 +210,60 @@ return [
             }
             return $html;
         },
-        'format'=>'raw',
+        'format' => 'raw',
         'contentOptions' => ['style' => 'text-align:center'],
     ],
+
     [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'id_giao_vien',
+        'value' => function ($model) {
+            return $model->giaoVien ? $model->giaoVien->ho_ten : '';
+        },
+        'label' => 'Ng. hướng dẫn',
+        'contentOptions' => function ($model) {
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
+    ],
+    /* [
         'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'thoi_gian_tao',
-        'label'=>'Ngày tạo',
-        'value'=>function($model){
+        'attribute'=>'loai_khach_hang',
+    ], */
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'id_khach_hang',
+        'value' => function ($model) {
+            return $model->khachHang ? $model->khachHang->ho_ten : '';
+        },
+        'contentOptions' => function ($model) {
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'SĐT',
+        'value' => function ($model) {
+            return $model->khachHang ? $model->khachHang->so_dien_thoai : '';
+        },
+        'contentOptions' => function ($model) {
+            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang), 'style' => 'text-align:center'];
+        },
+        'width' => '100px'
+    ],
+
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'thoi_gian_tao',
+        'label' => 'Ngày tạo',
+        'value' => function ($model) {
             return CustomFunc::convertYMDHISToDMY($model->thoi_gian_tao);
         },
         //'width' => '100px',
@@ -271,30 +275,30 @@ return [
         'headerOptions' => ['style' => 'width: 150px; min-width: 150px; max-width: 150px;'],
     ],
     [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'nguoi_tao',
-        'value'=>function($model){
-            return $model->nguoiTao?$model->nguoiTao->shortName:'';
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'nguoi_tao',
+        'value' => function ($model) {
+            return $model->nguoiTao ? $model->nguoiTao->shortName : '';
         },
         'width' => '80px',
-        'contentOptions' => [ 'style' => 'text-align:center'],
+        'contentOptions' => ['style' => 'text-align:center'],
     ],
-     [
-         'class'=>'\kartik\grid\DataColumn',
-         'attribute'=>'ghi_chu',
-         'contentOptions' => function ($model) {
-             return [
-                 'style' => 'width: 200px; min-width: 200px; max-width: 200px; white-space: normal;'
-             ];
-         },
-         'headerOptions' => ['style' => 'width: 200px; min-width: 200px; max-width: 200px;'],
-     ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'ghi_chu',
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'width: 200px; min-width: 200px; max-width: 200px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 200px; min-width: 200px; max-width: 200px;'],
+    ],
     // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'nguoi_tao',
+    // 'class'=>'\kartik\grid\DataColumn',
+    // 'attribute'=>'nguoi_tao',
     // ],
     // [
-        // 'class'=>'\kartik\grid\DataColumn',
-        // 'attribute'=>'thoi_gian_tao',
+    // 'class'=>'\kartik\grid\DataColumn',
+    // 'attribute'=>'thoi_gian_tao',
     // ],
-];   
+];
