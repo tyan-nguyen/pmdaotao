@@ -101,7 +101,7 @@ class PhieuThuSearch extends PhieuThu
     
     public function searchPhieuThu($params, $cusomSearch=NULL)
     {
-        $query = PhieuThu::find();
+        $query = PhieuThu::find()->with(['lichThue', 'nguoiTao']);
         
         $dataProvider = new ActiveDataProvider([
             'query' => $query,

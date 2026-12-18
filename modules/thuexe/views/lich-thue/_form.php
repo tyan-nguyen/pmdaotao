@@ -23,15 +23,23 @@ if ($model->id_khach_hang) {
     $khachHangValue = $model->khachHang ? $model->khachHang->ho_ten : '';
 }
 $checkDaThanh = $model->trang_thai==LichThue::TT_XUATHOADON?true:false;
-$isAdmin = User::getCurrentUser()->superadmin;
+$isHuyLich = !$model->isNewRecord && $model->trang_thai === LichThue::TT_HUYLICH;
+$isAdmin = LichThue::isSuperadminUser();
 $disallowEdit = true;//mac dinh la disallow
 $laNgayCu = date('Y-m-d H:i:s') > $model->thoi_gian_ket_thuc ? true : false;
-if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
+if ($isHuyLich && !$isAdmin) {
+    $disallowEdit = true;
+} else if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
     $disallowEdit = false;
 }
 ?>
 
-<?php if($checkDaThanh && $isAdmin){ ?>
+<?php if($isHuyLich && !$isAdmin){ ?>
+<div class="alert alert-warning mb-2" role="alert">
+            <span class="alert-inner--icon d-inline-block me-1"><i class="fa fa-lock"></i></span>
+            <span class="alert-inner--text"><strong>Lịch thuê đã hủy!</strong> Chỉ Superadmin mới có quyền sửa thông tin hoặc khôi phục trạng thái khác; bạn chỉ được phép cập nhật <strong>Ghi chú</strong> và <strong>Lý do hủy lịch</strong>.</span>
+        </div>
+<?php } else if(($checkDaThanh || $isHuyLich) && $isAdmin){ ?>
 <div class="alert alert-danger mb-0" role="alert">
             <span class="alert-inner--icon d-inline-block me-1"><i class="fe fe-slash"></i></span>
             <span class="alert-inner--text"><strong>Thông báo!</strong> Bạn đang ở chế độ sửa dữ liệu khóa!</span>
@@ -348,6 +356,7 @@ if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
         <div class="col-md-3">
         <?php if (!$model->isLichTachCon()): ?>
         	<label>Trạng thái: <?= $model->trangThaiThanhToanWithBadge ?></label><br/>
+        	<?php if (!$isHuyLich || $isAdmin): ?>
         	<?= Html::a('<i class="fas fa-dollar-sign"></i> T.T tất cả', '/thuexe/phieu-thu/thanh-toan?type=all&idlich='.$model->id, [
                 'title' => 'Thanh toán 100%',
                 'role' => 'modal-remote',
@@ -364,6 +373,7 @@ if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
                 'data-bs-toggle' => 'tooltip',
                 'style'=>'color:white'
             ])?>
+            <?php endif; ?>
         <?php else: ?>
             <label>Thanh toán:</label><br/>
             <?= Html::a(
@@ -375,6 +385,17 @@ if(!$checkDaThanh || ($checkDaThanh && !$laNgayCu) || $isAdmin){
         </div>
         <?php } ?>
   </div>
+
+  <?php if ($isHuyLich || !empty($model->ly_do_huy)): ?>
+    <div class="row mt-2" style="padding: 0 50px;">
+        <div class="col-md-12">
+            <?= $form->field($model, 'ly_do_huy')->textarea([
+                'rows' => 2,
+                'placeholder' => 'Nhập lý do hủy lịch...',
+            ]) ?>
+        </div>
+    </div>
+  <?php endif; ?>
 
   <?php if (!$model->isNewRecord && $model->trang_thai === LichThue::TT_CHODOILICH): ?>
     <div class="alert alert-info mb-2">

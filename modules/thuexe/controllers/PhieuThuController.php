@@ -7,11 +7,13 @@ use app\modules\thuexe\models\PhieuThu;
 use app\modules\thuexe\models\search\PhieuThuSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\filters\AccessControl;
 use app\modules\thuexe\models\LichThue;
+use app\modules\user\models\User;
 
 /**
  * PhieuThuController implements the CRUD actions for PhieuThu model.
@@ -30,6 +32,7 @@ class PhieuThuController extends Controller
     				'class' => VerbFilter::className(),
     				'actions' => [
     					'delete' => ['POST'],
+    					'xem-lich-thue' => ['GET'],
     				],
     			],
 		];
@@ -143,6 +146,52 @@ class PhieuThuController extends Controller
 	
 	
 	/*********** chưa sử dụng ***************/
+
+    /**
+     * Xem thông tin lịch thuê cha ở chế độ chỉ đọc từ danh sách phiếu thu.
+     * Kiểm tra chặt chẽ quyền truy cập, không cho phép chỉnh sửa/xóa trái phép.
+     *
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionXemLichThue($id)
+    {
+        $request = Yii::$app->request;
+        $model = LichThue::findOne((int)$id);
+        if (!$model) {
+            throw new NotFoundHttpException('Không tìm thấy lịch thuê.');
+        }
+
+        // Chỉ cho phép xem nếu lịch thuê có phát sinh phiếu thu/chi hoặc user có quyền truy cập module lịch thuê
+        $hasReceipt = PhieuThu::find()->where(['id_lich_thue' => $model->id])->exists();
+        if (!$hasReceipt && !User::canRoute('/thuexe/lich-thue/index') && !User::canRoute('/thuexe/lich-thue/update')) {
+            throw new ForbiddenHttpException('Bạn không có quyền xem thông tin lịch thuê này.');
+        }
+
+        $canEditLichThue = User::canRoute('/thuexe/lich-thue/update') && !$model->isHuyLichLocked();
+        $footer = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']);
+        if ($canEditLichThue) {
+            $footer .= Html::a('<i class="fa fa-edit me-1"></i>Chỉnh sửa lịch thuê', ['/thuexe/lich-thue/update', 'id' => $model->id], [
+                'class' => 'btn btn-primary',
+                'role' => 'modal-remote',
+            ]);
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => 'Thông tin lịch thuê #' . $model->id . ($model->xe ? ' (' . Html::encode($model->xe->bien_so_xe) . ')' : ''),
+                'content' => $this->renderAjax('_view_lich_thue', [
+                    'model' => $model,
+                ]),
+                'footer' => $footer,
+            ];
+        }
+
+        return $this->render('_view_lich_thue', [
+            'model' => $model,
+        ]);
+    }
 
     /**
      * Lists all PhieuThu models.
@@ -305,6 +354,18 @@ class PhieuThuController extends Controller
     public function actionUpdate($id)
     {
         $request = Yii::$app->request;
+        if (!LichThue::isSuperadminUser()) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Không có quyền truy cập',
+                    'content' => '<div class="alert alert-danger mb-0"><i class="fa fa-lock me-1"></i> Chỉ Superadmin mới có quyền chỉnh sửa phiếu thu/chi.</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            throw new ForbiddenHttpException('Chỉ Superadmin mới có quyền chỉnh sửa phiếu thu/chi.');
+        }
+
         $model = $this->findModel($id);       
 
         if($request->isAjax){
@@ -370,6 +431,18 @@ class PhieuThuController extends Controller
     public function actionDelete($id)
     {
         $request = Yii::$app->request;
+        if (!LichThue::isSuperadminUser()) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Không có quyền truy cập',
+                    'content' => '<div class="alert alert-danger mb-0"><i class="fa fa-lock me-1"></i> Chỉ Superadmin mới có quyền xóa phiếu thu/chi.</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            throw new ForbiddenHttpException('Chỉ Superadmin mới có quyền xóa phiếu thu/chi.');
+        }
+
         $this->findModel($id)->delete();
 
         if($request->isAjax){
@@ -398,6 +471,18 @@ class PhieuThuController extends Controller
     public function actionBulkdelete()
     {        
         $request = Yii::$app->request;
+        if (!LichThue::isSuperadminUser()) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Không có quyền truy cập',
+                    'content' => '<div class="alert alert-danger mb-0"><i class="fa fa-lock me-1"></i> Chỉ Superadmin mới có quyền xóa hàng loạt phiếu thu/chi.</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            throw new ForbiddenHttpException('Chỉ Superadmin mới có quyền xóa hàng loạt phiếu thu/chi.');
+        }
+
         $pks = explode(',', $request->post( 'pks' )); // Array or selected records primary keys
         $delOk = true;
         $fList = array();

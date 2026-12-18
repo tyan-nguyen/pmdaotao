@@ -21,6 +21,7 @@ use Yii;
  * @property string|null $hinh_thuc_thanh_toan
  * @property string|null $trang_thai
  * @property string|null $ghi_chu
+ * @property string|null $ly_do_huy
  * @property int|null $nguoi_tao
  * @property string|null $thoi_gian_tao
  *
@@ -44,12 +45,12 @@ class PtxLichThue extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_lich_goc', 'loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'hinh_thuc_thanh_toan', 'trang_thai', 'ghi_chu', 'nguoi_tao', 'thoi_gian_tao'], 'default', 'value' => null],
+            [['id_lich_goc', 'loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'hinh_thuc_thanh_toan', 'trang_thai', 'ghi_chu', 'ly_do_huy', 'nguoi_tao', 'thoi_gian_tao'], 'default', 'value' => null],
             [['id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
             [['id_xe', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc'], 'required'],
             [['thoi_gian_bat_dau', 'thoi_gian_ket_thuc', 'thoi_gian_tao'], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
-            [['ghi_chu'], 'string'],
+            [['ghi_chu', 'ly_do_huy'], 'string'],
             [['loai_giao_vien', 'loai_khach_hang', 'hinh_thuc_thanh_toan', 'trang_thai'], 'string', 'max' => 20],
             [['id_xe'], 'exist', 'skipOnError' => true, 'targetClass' => PtxXe::class, 'targetAttribute' => ['id_xe' => 'id']],
             [['id_lich_goc'], 'exist', 'skipOnError' => true, 'targetClass' => PtxLichThue::class, 'targetAttribute' => ['id_lich_goc' => 'id']],
@@ -76,6 +77,7 @@ class PtxLichThue extends \yii\db\ActiveRecord
             'hinh_thuc_thanh_toan' => 'Hinh Thuc Thanh Toan',
             'trang_thai' => 'Trang Thai',
             'ghi_chu' => 'Ghi Chu',
+            'ly_do_huy' => 'Ly Do Huy',
             'nguoi_tao' => 'Nguoi Tao',
             'thoi_gian_tao' => 'Thoi Gian Tao',
         ];

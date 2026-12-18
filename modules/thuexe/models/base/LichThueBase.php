@@ -31,6 +31,7 @@ use app\modules\user\models\User;
  * @property string|null $hinh_thuc_thanh_toan
  * @property string|null $trang_thai
  * @property string|null $ghi_chu
+ * @property string|null $ly_do_huy
  * @property int|null $nguoi_tao
  * @property string|null $thoi_gian_tao
  *
@@ -210,12 +211,37 @@ class LichThueBase extends PtxLichThue
     }
     
     /**
+     * Kiểm tra tài khoản hiện tại có phải Superadmin hay không
+     * @return bool
+     */
+    public static function isSuperadminUser()
+    {
+        if (Yii::$app->has('user') && !Yii::$app->user->isGuest) {
+            $user = User::getCurrentUser();
+            return $user && (bool)$user->superadmin;
+        }
+        return false;
+    }
+
+    /**
+     * Kiểm tra lịch đã hủy có bị khóa sửa các trường chính đối với user hiện tại hay không
+     * (chỉ Superadmin được sửa toàn bộ/đổi trạng thái; user khác chỉ được sửa ghi chú và lý do hủy)
+     * @return bool
+     */
+    public function isHuyLichLocked()
+    {
+        return !$this->isNewRecord
+            && $this->trang_thai === self::TT_HUYLICH
+            && !self::isSuperadminUser();
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id_lich_goc', 'loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'trang_thai', 'ghi_chu', 'nguoi_tao', 'thoi_gian_tao', 'hinh_thuc_thanh_toan'], 'default', 'value' => null],
+            [['id_lich_goc', 'loai_giao_vien', 'id_giao_vien', 'loai_khach_hang', 'id_khach_hang', 'so_gio', 'don_gia', 'trang_thai', 'ghi_chu', 'ly_do_huy', 'nguoi_tao', 'thoi_gian_tao', 'hinh_thuc_thanh_toan'], 'default', 'value' => null],
             [['id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao', 'idHocVien', 'idKhachNgoai', 'idGiaoVien', 'idGiaoVienNgoai'], 'integer'],
             //[['id_xe', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc'], 'required'],
             [['ngay_bat_dau', 'gio_bat_dau', 'phut_bat_dau', 'ngay_ket_thuc', 'gio_ket_thuc', 'phut_ket_thuc','id_xe'], 'required'],
@@ -223,8 +249,9 @@ class LichThueBase extends PtxLichThue
                 'tongGio', 'tongTienGio'
             ], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
-            [['ghi_chu'], 'string'],
+            [['ghi_chu', 'ly_do_huy'], 'string'],
             [['loai_giao_vien', 'loai_khach_hang', 'trang_thai', 'hinh_thuc_thanh_toan'], 'string', 'max' => 20],
+            ['trang_thai', 'validateQuyenSuaKhiDaHuy', 'skipOnEmpty' => false],
             ['ngay_ket_thuc', 'validateThoiGianKetThuc', 'skipOnEmpty' => false, 'skipOnError' => false],
             ['ngay_bat_dau', 'validateTimeConflict', 'skipOnEmpty' => false, 'skipOnError' => false],
             ['ngay_ket_thuc', 'validateGioLichTachCon'],
@@ -233,6 +260,56 @@ class LichThueBase extends PtxLichThue
             [['id_lich_goc'], 'exist', 'skipOnError' => true, 'targetClass' => LichThue::class, 'targetAttribute' => ['id_lich_goc' => 'id']],
             [['id_xe'], 'exist', 'skipOnError' => true, 'targetClass' => Xe::class, 'targetAttribute' => ['id_xe' => 'id']],            
         ];
+    }
+
+    /**
+     * Khóa sửa mọi trường ngoài ghi_chu và ly_do_huy khi lịch đã ở trạng thái HUYLICH đối với user không phải Superadmin
+     */
+    public function validateQuyenSuaKhiDaHuy($attribute, $params)
+    {
+        if ($this->isNewRecord || self::isSuperadminUser()) {
+            return;
+        }
+        if ($this->getOldAttribute('trang_thai') !== self::TT_HUYLICH) {
+            return;
+        }
+
+        $lockedEqualFields = [
+            'id_lich_goc',
+            'loai_giao_vien',
+            'id_giao_vien',
+            'loai_khach_hang',
+            'id_khach_hang',
+            'id_xe',
+            'hinh_thuc_thanh_toan',
+            'trang_thai',
+        ];
+        foreach ($lockedEqualFields as $field) {
+            if ((string)$this->$field !== (string)$this->getOldAttribute($field)) {
+                $this->addError($attribute, 'Lịch thuê đã hủy: chỉ Superadmin mới có quyền sửa thông tin hoặc khôi phục trạng thái (bạn chỉ được sửa Ghi chú và Lý do hủy lịch).');
+                return;
+            }
+        }
+
+        if (abs((float)$this->don_gia - (float)$this->getOldAttribute('don_gia')) > 0.0001) {
+            $this->addError($attribute, 'Lịch thuê đã hủy: chỉ Superadmin mới có quyền sửa đơn giá.');
+            return;
+        }
+
+        if ($this->ngay_bat_dau && $this->gio_bat_dau !== null && $this->phut_bat_dau !== null) {
+            $newStart = CustomFunc::createCustomStartDate($this->ngay_bat_dau, $this->gio_bat_dau, $this->phut_bat_dau);
+            if ($newStart !== $this->getOldAttribute('thoi_gian_bat_dau')) {
+                $this->addError($attribute, 'Lịch thuê đã hủy: chỉ Superadmin mới có quyền thay đổi thời gian thuê.');
+                return;
+            }
+        }
+        if ($this->ngay_ket_thuc && $this->gio_ket_thuc !== null && $this->phut_ket_thuc !== null) {
+            $newEnd = CustomFunc::createCustomEndDate($this->ngay_ket_thuc, $this->gio_ket_thuc, $this->phut_ket_thuc);
+            if ($newEnd !== $this->getOldAttribute('thoi_gian_ket_thuc')) {
+                $this->addError($attribute, 'Lịch thuê đã hủy: chỉ Superadmin mới có quyền thay đổi thời gian thuê.');
+                return;
+            }
+        }
     }
     
     /**
@@ -357,6 +434,7 @@ class LichThueBase extends PtxLichThue
             'don_gia' => 'Đơn giá',
             'trang_thai' => 'Trạng thái',
             'ghi_chu' => 'Ghi chú',
+            'ly_do_huy' => 'Lý do hủy lịch',
             'hinh_thuc_thanh_toan' => 'Hình thức thanh toán',
             'nguoi_tao' => 'Người tạo',
             'thoi_gian_tao' => 'Thời gian tạo',
@@ -370,6 +448,16 @@ class LichThueBase extends PtxLichThue
     }
     
     public function beforeSave($insert) {
+        if (!$insert && $this->getOldAttribute('trang_thai') === self::TT_HUYLICH && !self::isSuperadminUser()) {
+            $allowed = ['ghi_chu', 'ly_do_huy'];
+            foreach ($this->attributes() as $attr) {
+                if (!in_array($attr, $allowed, true)) {
+                    $this->$attr = $this->getOldAttribute($attr);
+                }
+            }
+            return parent::beforeSave($insert);
+        }
+
         if ($this->isNewRecord) {
             $this->nguoi_tao = Yii::$app->user->identity->id;
             $this->thoi_gian_tao = date('Y-m-d H:i:s');

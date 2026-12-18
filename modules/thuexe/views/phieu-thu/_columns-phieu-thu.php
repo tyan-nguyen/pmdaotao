@@ -2,6 +2,7 @@
 use yii\helpers\Url;
 use app\custom\CustomFunc;
 use app\modules\user\models\User;
+use app\modules\thuexe\models\LichThue;
 use yii\helpers\Html;
 
 return [
@@ -23,7 +24,7 @@ return [
         'width' => '20px',
         'urlCreator' => function($action, $model, $key, $index) {
             if ($action === 'viewLichThue') {
-                return Url::to(['/thuexe/lich-thue/update', 'id' => $model->id_lich_thue]);
+                return Url::to(['/thuexe/phieu-thu/xem-lich-thue', 'id' => $model->id_lich_thue]);
             }
             return Url::to([$action, 'id' => $key]);
         },
@@ -37,8 +38,8 @@ return [
         ],
         'buttons' => [
             'viewLichThue' => function ($url, $model, $key) {
-                return Html::a('<i class="fas fa-user"></i> Xem lịch thuê', $url, [
-                    'title' => 'Xem học viên',
+                return Html::a('<i class="fas fa-calendar-alt"></i> Xem lịch thuê', $url, [
+                    'title' => 'Xem thông tin lịch thuê',
                     'role' => 'modal-remote',
                     'class' => 'btn ripple btn-warning dropdown-item',
                     'data-bs-placement' => 'top',
@@ -252,6 +253,28 @@ return [
      [
          'class'=>'\kartik\grid\DataColumn',
          'attribute'=>'ghi_chu',
+     ],
+     [
+         'class'=>'\kartik\grid\DataColumn',
+         'label'=>'Trạng thái lịch',
+         'format'=>'raw',
+         'contentOptions'=>['style'=>'text-align:center'],
+         'value'=>function($model){
+             $lichThue = $model->lichThue;
+             if (!$lichThue) {
+                 return '<span class="text-muted">-</span>';
+             }
+             $badge = LichThue::getDmTrangThaiLabelWithBadge($lichThue->trang_thai);
+             $html = Html::a($badge, ['/thuexe/phieu-thu/xem-lich-thue', 'id' => $lichThue->id], [
+                 'role' => 'modal-remote',
+                 'title' => 'Xem chi tiết lịch thuê #' . (int)$lichThue->id,
+                 'class' => 'text-decoration-none',
+             ]);
+             if ($lichThue->trang_thai === LichThue::TT_HUYLICH && !empty($lichThue->ly_do_huy)) {
+                 $html .= '<div class="mt-1 small text-danger" title="' . Html::encode($lichThue->ly_do_huy) . '">Lý do: ' . Html::encode(mb_strimwidth($lichThue->ly_do_huy, 0, 35, '...')) . '</div>';
+             }
+             return $html;
+         }
      ],
      [
          'class'=>'\kartik\grid\DataColumn',

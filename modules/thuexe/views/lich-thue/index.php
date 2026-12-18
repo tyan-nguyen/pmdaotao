@@ -6,6 +6,7 @@ use kartik\grid\GridView;
 use cangak\ajaxcrud\CrudAsset; 
 use cangak\ajaxcrud\BulkButtonWidget;
 use yii\widgets\Pjax;
+use app\modules\thuexe\models\LichThue;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\modules\thuexe\models\search\LichThueSearch */
@@ -40,6 +41,40 @@ Yii::$app->params['showView'] = true;
 .tien-du{
     color: blue !important;
 }
+tr.lich-huy-row > td:not(.no-strike),
+tr.lich-huy-row > td:not(.no-strike) span:not(.badge),
+tr.lich-huy-row > td:not(.no-strike) a:not(.dropdown-item) {
+    text-decoration: line-through !important;
+    color: #8c959f !important;
+}
+
+/* 1. Thiết lập chiều cao cố định cho cả 2 trạng thái */
+.double-scroll-wrapper::-webkit-scrollbar,
+.kv-grid-container::-webkit-scrollbar {
+    height: 14px;
+}
+
+/* 2. Phần nền (Track) */
+.double-scroll-wrapper::-webkit-scrollbar-track,
+.kv-grid-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 3. Cục kéo (Thumb) */
+.double-scroll-wrapper::-webkit-scrollbar-thumb,
+.kv-grid-container::-webkit-scrollbar-thumb {
+    background-color: #eae9f1;
+    border-radius: 20px;
+    border: 4px solid #ffffff;
+    transition: all 0.4s ease-in-out;
+}
+
+/* 4. Khi Hover vào vùng chứa (Container) */
+.double-scroll-wrapper:hover::-webkit-scrollbar-thumb,
+.kv-grid-container:hover::-webkit-scrollbar-thumb {
+    background-color: #b3b1b1;
+    border: 1px solid #ffffff;
+}
 
 </style>
 
@@ -70,8 +105,18 @@ Yii::$app->params['showView'] = true;
             'id'=>'crud-datatable',
             'dataProvider' => $dataProvider,
             //'filterModel' => $searchModel,
+            'containerOptions' => [
+                'style' => 'min-height:500px;',
+                'class' => 'kv-grid-container'
+            ],
             'pjax'=>true,
             'showPageSummary' => true,
+            'rowOptions' => function ($model) {
+                if ($model->trang_thai === LichThue::TT_HUYLICH) {
+                    return ['class' => 'lich-huy-row'];
+                }
+                return [];
+            },
             'columns' => require(__DIR__.'/_columns.php'),
             'toolbar'=> [
                 ['content'=>
@@ -122,7 +167,8 @@ Yii::$app->params['showView'] = true;
             ],             
             'striped' => false,
             'condensed' => true,
-            'responsive' => false,
+            'responsive' => true,
+            'perfectScrollbar' => true,
             'panelHeadingTemplate'=>'<div style="width:100%;"><div class="float-start mt-2 text-primary">{title}</div> <div class="float-end">{toolbar}</div></div>',
             'panelFooterTemplate'=>'<div style="width:100%;"><div class="float-start">{summary}</div><div class="float-end">{pager}</div></div>',
             'summary'=>'Tổng: {totalCount} dòng dữ liệu',
@@ -198,3 +244,36 @@ Yii::$app->params['showView'] = true;
 ]) ?>
 
 <?php Modal::end(); ?>
+
+<?php
+$js = <<<JS
+    function addDoubleScroll() {
+        var container = $('.kv-grid-container');
+        if (!container.length) return;
+        $('.double-scroll-wrapper').remove();
+
+        var tableWidth = container.find('table').outerWidth();
+        var topScroll = $('<div class="double-scroll-wrapper" style="overflow-x:auto; overflow-y:hidden; height:20px; width:100%;">' +
+                          '<div style="width:' + tableWidth + 'px; height:20px;"></div></div>');
+
+        container.before(topScroll);
+
+        topScroll.on('scroll', function() {
+            container.scrollLeft(topScroll.scrollLeft());
+        });
+        container.off('scroll.doubleScroll').on('scroll.doubleScroll', function() {
+            topScroll.scrollLeft(container.scrollLeft());
+        });
+    }
+
+    addDoubleScroll();
+
+    $(document).off('pjax:complete.doubleScroll').on('pjax:complete.doubleScroll', function() {
+        addDoubleScroll();
+    });
+    $(window).off('resize.doubleScroll').on('resize.doubleScroll', function() {
+        addDoubleScroll();
+    });
+JS;
+$this->registerJs($js);
+?>

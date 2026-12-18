@@ -82,7 +82,12 @@ return [
         'value'=>function($model){
             return $model->xe?$model->xe->tenXeShort2:'';
         },
-        'width'=>'100px'
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'width: 120px; min-width: 120px; max-width: 120px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 120px; min-width: 120px; max-width: 120px;'],
     ],
     /* [
         'class'=>'\kartik\grid\DataColumn',
@@ -96,8 +101,12 @@ return [
         },
         'label'=>'Ng. hướng dẫn',
         'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_giao_vien)];
-        }
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
     ],
     /* [
         'class'=>'\kartik\grid\DataColumn',
@@ -110,8 +119,12 @@ return [
             return $model->khachHang?$model->khachHang->ho_ten:'';
         },
         'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang)];
-        }
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -234,6 +247,8 @@ return [
             $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
             if ($model->isLichTachCon()) {
                 $html .= '<div class="mt-1 small text-primary">Tách từ #' . (int)$model->id_lich_goc . '</div>';
+            } elseif ($model->trang_thai === LichThue::TT_HUYLICH && !empty($model->ly_do_huy)) {
+                $html .= '<div class="mt-1 small text-danger" title="' . Html::encode($model->ly_do_huy) . '">Lý do: ' . Html::encode(mb_strimwidth($model->ly_do_huy, 0, 40, '...')) . '</div>';
             }
             return $html;
         },
@@ -248,7 +263,12 @@ return [
             return CustomFunc::convertYMDHISToDMY($model->thoi_gian_tao);
         },
         //'width' => '100px',
-        'contentOptions' => [ 'style' => 'text-align:center'],
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'text-align:center; width: 150px; min-width: 150px; max-width: 150px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 150px; min-width: 150px; max-width: 150px;'],
     ],
     [
         'class'=>'\kartik\grid\DataColumn',
@@ -262,6 +282,12 @@ return [
      [
          'class'=>'\kartik\grid\DataColumn',
          'attribute'=>'ghi_chu',
+         'contentOptions' => function ($model) {
+             return [
+                 'style' => 'width: 200px; min-width: 200px; max-width: 200px; white-space: normal;'
+             ];
+         },
+         'headerOptions' => ['style' => 'width: 200px; min-width: 200px; max-width: 200px;'],
      ],
     // [
         // 'class'=>'\kartik\grid\DataColumn',

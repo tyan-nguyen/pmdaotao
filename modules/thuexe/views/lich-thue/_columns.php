@@ -10,10 +10,12 @@ return [
     [
         'class' => 'kartik\grid\CheckboxColumn',
         'width' => '20px',
+        'contentOptions' => ['class' => 'no-strike'],
     ],
     [
         'class' => 'kartik\grid\ActionColumn',
         'header' => '',
+        'contentOptions' => ['class' => 'no-strike'],
         'template' => '{chiTiet} {choDoiLich} {tachLich} {huyLich} {history} {delete}',
         'dropdown' => true,
         'dropdownOptions' => ['class' => 'float-right'],
@@ -71,18 +73,10 @@ return [
                 ]);
             },
             'huyLich' => function ($url, $model, $key) {
-                $confirmMsg = $model->isLichTachCon()
-                    ? 'Bạn có chắc chắn muốn hủy lịch tách con này? (Quỹ giờ sẽ trả lại cho lịch gốc #' . (int)$model->id_lich_goc . ')'
-                    : 'Bạn có chắc chắn muốn hủy lịch thuê xe này? (Lưu ý: chỉ hủy được khi tổng thu/chi bằng 0)';
                 return Html::a('<i class="fa fa-ban text-danger"></i> Hủy lịch', $url, [
                     'title' => 'Hủy lịch thuê',
                     'role' => 'modal-remote',
                     'class' => 'btn ripple btn-danger dropdown-item text-danger',
-                    'data-confirm' => false,
-                    'data-method' => false,
-                    'data-request-method' => 'post',
-                    'data-confirm-title' => 'Xác nhận hủy lịch thuê?',
-                    'data-confirm-message' => $confirmMsg,
                     'data-bs-placement' => 'top',
                     'data-bs-toggle' => 'tooltip',
                 ]);
@@ -181,7 +175,13 @@ return [
         'attribute' => 'id_xe',
         'value' => function ($model) {
             return $model->xe ? $model->xe->tenXeShort2 : '';
-        }
+        },
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'width: 120px; min-width: 120px; max-width: 120px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 120px; min-width: 120px; max-width: 120px;'],
     ],
     /* [
         'class'=>'\kartik\grid\DataColumn',
@@ -195,8 +195,12 @@ return [
         },
         'label' => 'Ng. hướng dẫn',
         'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_giao_vien)];
-        }
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
     ],
     /* [
         'class'=>'\kartik\grid\DataColumn',
@@ -209,8 +213,12 @@ return [
             return $model->khachHang ? $model->khachHang->ho_ten : '';
         },
         'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang)];
-        }
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
@@ -362,6 +370,8 @@ return [
                     return $c->trang_thai !== LichThue::TT_HUYLICH;
                 }));
                 $html .= '<div class="mt-1 small text-muted">' . $childCount . ' lịch (' . round($model->getTongGioDaTach(), 2) . '/' . round((float)$model->so_gio, 2) . 'h)</div>';
+            } elseif ($model->trang_thai === LichThue::TT_HUYLICH && !empty($model->ly_do_huy)) {
+                $html .= '<div class="mt-1 small text-danger" title="' . Html::encode($model->ly_do_huy) . '">Lý do: ' . Html::encode(mb_strimwidth($model->ly_do_huy, 0, 40, '...')) . '</div>';
             }
             return $html;
         },
@@ -373,10 +383,16 @@ return [
         'attribute' => 'thoi_gian_tao',
         'label' => 'Ngày tạo',
         'value' => function ($model) {
-            return CustomFunc::convertYMDHISToDMY($model->thoi_gian_tao);
+            return CustomFunc::convertYMDHISToDMYHI($model->thoi_gian_tao);
         },
         //'width' => '100px',
-        'contentOptions' => ['style' => 'text-align:center'],
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'text-align:center, width: 150px; min-width: 150px; max-width: 150px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 150px; min-width: 150px; max-width: 150px;'],
+
     ],
     [
         'class' => '\kartik\grid\DataColumn',
@@ -384,12 +400,17 @@ return [
         'value' => function ($model) {
             return $model->nguoiTao ? $model->nguoiTao->shortName : '';
         },
-        'width' => '80px',
         'contentOptions' => ['style' => 'text-align:center'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'ghi_chu',
+        'contentOptions' => function ($model) {
+            return [
+                'style' => 'width: 200px; min-width: 200px; max-width: 200px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 200px; min-width: 200px; max-width: 200px;'],
     ],
     // [
     // 'class'=>'\kartik\grid\DataColumn',

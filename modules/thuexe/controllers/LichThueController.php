@@ -7,6 +7,7 @@ use app\modules\thuexe\models\LichThue;
 use app\modules\thuexe\models\search\LichThueSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
 use \yii\web\Response;
 use yii\helpers\Html;
@@ -14,6 +15,7 @@ use yii\filters\AccessControl;
 use app\modules\thuexe\models\Xe;
 use app\modules\thuexe\models\LoaiXe;
 use app\modules\user\models\History;
+use app\modules\user\models\User;
 
 /**
  * LichThueController implements the CRUD actions for LichThue model.
@@ -33,7 +35,6 @@ class LichThueController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'delete' => ['POST'],
-                    'huy-lich' => ['POST'],
                     'cho-doi-lich' => ['POST'],
                 ],
             ],
@@ -142,19 +143,25 @@ class LichThueController extends Controller
     public function actionView($id)
     {
         $request = Yii::$app->request;
+        $model = $this->findModel($id);
+        $canEdit = User::canRoute('/thuexe/lich-thue/update') && !$model->isHuyLichLocked();
+        $footer = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]);
+        if ($canEdit) {
+            $footer .= Html::a('Sửa', ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote']);
+        }
+
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
                 'title' => "Lịch thuê xe",
                 'content' => $this->renderAjax('view', [
-                    'model' => $this->findModel($id),
+                    'model' => $model,
                 ]),
-                'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"]) .
-                    Html::a('Sửa', ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+                'footer' => $footer
             ];
         } else {
             return $this->render('view', [
-                'model' => $this->findModel($id),
+                'model' => $model,
             ]);
         }
     }
@@ -167,51 +174,25 @@ class LichThueController extends Controller
     public function actionViewPublic($id)
     {
         $request = Yii::$app->request;
+        if ($request->isPost) {
+            throw new ForbiddenHttpException('Trang xem công khai chỉ hỗ trợ chế độ xem, không cho phép chỉnh sửa dữ liệu.');
+        }
+
         $model = $this->findModel($id);
 
         if ($request->isAjax) {
-            /*
-             *   Process for ajax request
-             */
             Yii::$app->response->format = Response::FORMAT_JSON;
-            if ($request->isGet) {
-                return [
-                    'title' => "Lịch thuê xe " . $model->xe->ma_so,
-                    'content' => $this->renderAjax('update', [
-                        'model' => $model,
-                    ]),
-                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"])
-                ];
-            } else if ($model->load($request->post()) && $model->save()) {
-                return [
-                    'forceReload' => '#crud-datatable-pjax',
-                    'title' => "Lịch thuê xe " . $model->xe->ma_so,
-                    'content' => $this->renderAjax('update', [
-                        'model' => $model,
-                    ]),
-                    'tcontent' => 'Cập nhật thành công!',
-                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"])
-                ];
-            } else {
-                return [
-                    'title' => "Lịch thuê xe " . $model->xe->ma_so,
-                    'content' => $this->renderAjax('update', [
-                        'model' => $model,
-                    ]),
-                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"])
-                ];
-            }
-        } else {
-            /*
-             *   Process for non-ajax request
-             */
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
+            return [
+                'title' => "Lịch thuê xe " . ($model->xe ? $model->xe->ma_so : ''),
+                'content' => $this->renderAjax('update', [
                     'model' => $model,
-                ]);
-            }
+                ]),
+                'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => "modal"])
+            ];
+        } else {
+            return $this->render('update', [
+                'model' => $model,
+            ]);
         }
     }
 
@@ -710,9 +691,41 @@ class LichThueController extends Controller
             }
         }
 
+        $formFooter = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+            Html::button('<i class="fa fa-ban me-1"></i> Xác nhận hủy lịch', ['class' => 'btn btn-danger', 'type' => 'submit']);
+
+        if ($request->isGet) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Hủy lịch thuê xe #' . $model->id,
+                    'content' => $this->renderAjax('_huy_lich_form', ['model' => $model]),
+                    'footer' => $formFooter,
+                ];
+            }
+            return $this->render('_huy_lich_form', ['model' => $model]);
+        }
+
+        $postData = $request->post('LichThue', []);
+        $lyDoHuy = isset($postData['ly_do_huy']) ? trim((string)$postData['ly_do_huy']) : '';
+        $model->ly_do_huy = $lyDoHuy;
+
+        if ($lyDoHuy === '') {
+            $model->addError('ly_do_huy', 'Vui lòng nhập lý do hủy lịch.');
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Hủy lịch thuê xe #' . $model->id,
+                    'content' => $this->renderAjax('_huy_lich_form', ['model' => $model]),
+                    'footer' => $formFooter,
+                ];
+            }
+            return $this->render('_huy_lich_form', ['model' => $model]);
+        }
+
         $oldAttributes = $model->getAttributes();
         $model->trang_thai = LichThue::TT_HUYLICH;
-        $model->updateAttributes(['trang_thai']);
+        $model->updateAttributes(['trang_thai', 'ly_do_huy']);
         History::addHistoryLichThue(LichThue::MODEL_ID, $oldAttributes, $model, false);
 
         if ($request->isAjax) {
