@@ -6,6 +6,7 @@ use app\modules\thuexe\models\LichThue;
 use kartik\date\DatePicker;
 use kartik\select2\Select2;
 use yii\web\JsExpression;
+use app\modules\user\models\User;
 
 /* @var $this yii\web\View */
 /* @var $model app\modules\thuexe\models\LichThue */
@@ -195,6 +196,35 @@ use yii\web\JsExpression;
         </div>
         <div class="col-md-2">
             <?= $form->field($model, 'trang_thai')->dropDownList(LichThue::getDmTrangThai(), ['prompt' => '-Tất cả-']) ?>
+        </div>
+        <div class="col-md-2">
+            <?= $form->field($model, 'thoi_gian_tao')->widget(DatePicker::classname(), [
+                'options' => [
+                    'placeholder' => 'Ngày tạo ...',
+                    'autocomplete' => 'off'
+                ],
+                'pluginOptions' => [
+                    'autoclose' => true,
+                    'format' => 'dd/mm/yyyy',
+                    'zIndexOffset' => '9999',
+                    'todayHighlight' => true,
+                    'todayBtn' => true
+                ]
+            ])->label('Ngày tạo'); ?>
+        </div>
+        <div class="col-md-2">
+            <?= $form->field($model, 'nguoi_tao')->widget(Select2::classname(), [
+                'data' => User::getList(),
+                'language' => 'vi',
+                'options' => [
+                    'placeholder' => '-- Chọn người tạo --',
+                    'class' => 'form-control dropdown-with-arrow',
+                ],
+                'pluginOptions' => [
+                    'allowClear' => true,
+                    'width' => '100%',
+                ],
+            ])->label('Người tạo'); ?>
         </div>
         <?php if (!Yii::$app->request->isAjax) { ?>
             <div class="col-md-4">

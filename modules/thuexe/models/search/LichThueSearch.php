@@ -80,8 +80,17 @@ class LichThueSearch extends LichThue
             'so_gio' => $this->so_gio,
             'don_gia' => $this->don_gia,
             'nguoi_tao' => $this->nguoi_tao,
-            'thoi_gian_tao' => $this->thoi_gian_tao,
         ]);
+
+        if (!empty($this->thoi_gian_tao)) {
+            $ngayTaoYmd = strpos($this->thoi_gian_tao, '/') !== false
+                ? CustomFunc::convertDMYToYMD($this->thoi_gian_tao)
+                : $this->thoi_gian_tao;
+            if (!empty($ngayTaoYmd)) {
+                $query->andFilterWhere(['>=', 'thoi_gian_tao', $ngayTaoYmd . ' 00:00:00'])
+                    ->andFilterWhere(['<=', 'thoi_gian_tao', $ngayTaoYmd . ' 23:59:59']);
+            }
+        }
         	
     	if($this->idHocVien){
     	    $query->andFilterWhere([
@@ -154,8 +163,17 @@ class LichThueSearch extends LichThue
                 'so_gio' => $this->so_gio,
                 'don_gia' => $this->don_gia,
                 'nguoi_tao' => $this->nguoi_tao,
-                'thoi_gian_tao' => $this->thoi_gian_tao,
             ]);
+
+            if (!empty($this->thoi_gian_tao)) {
+                $ngayTaoYmd = strpos($this->thoi_gian_tao, '/') !== false
+                    ? CustomFunc::convertDMYToYMD($this->thoi_gian_tao)
+                    : $this->thoi_gian_tao;
+                if (!empty($ngayTaoYmd)) {
+                    $query->andFilterWhere(['>=', 'thoi_gian_tao', $ngayTaoYmd . ' 00:00:00'])
+                        ->andFilterWhere(['<=', 'thoi_gian_tao', $ngayTaoYmd . ' 23:59:59']);
+                }
+            }
             
             if($this->idHocVien){
                 $query->andFilterWhere([
