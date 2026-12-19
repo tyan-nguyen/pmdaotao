@@ -180,7 +180,13 @@ Yii::$app->params['showView'] = true;
                         . Html::a(
                             '<i class="fas fa-clipboard-list"></i> In Doanh thu theo xe',
                             ['report/rp-theo-xe'],
-                            ['role' => 'modal-remote', 'title' => 'In DS theo ca', 'class' => 'dropdown-item']
+                            ['role' => 'modal-remote', 'title' => 'In Doanh thu theo xe', 'class' => 'dropdown-item']
+                        )
+                        . '<li><hr class="dropdown-divider"></li>'
+                        . Html::a(
+                            '<i class="fas fa-clock"></i> Thống kê giờ xe chạy',
+                            ['report/rp-gio-xe-chay'],
+                            ['role' => 'modal-remote', 'title' => 'Thống kê giờ xe chạy', 'class' => 'dropdown-item']
                         )
                         .
                         '

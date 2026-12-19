@@ -52,6 +52,7 @@ class LichThueBase extends PtxLichThue
     public $idGiaoVienNgoai;//for search
     public $tongGio;//use in report
     public $tongTienGio;//use in report
+    public $soLuot;//use in report
     
     //giá trị phải giống bán hàng  HOCVIEN, KHACHLE
     CONST KH_HOCVIEN = 'HOCVIEN';

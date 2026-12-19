@@ -1,12 +1,19 @@
 <?php
 
+use yii\helpers\Html;
 use app\modules\user\models\User;
 use app\custom\CustomFunc;
 use app\modules\hocvien\models\HangDaoTao;
 use app\modules\hocvien\models\base\HocVienBase;
 use app\modules\khoahoc\models\KhoaHoc;
+
+$isPrint = (($mode ?? 'print') !== 'preview');
+$currentUser = User::getCurrentUser();
+$byUserModel = $byuser ? User::findOne($byuser) : null;
+$byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 ?>
 
+<?php if ($isPrint): ?>
 <link href="/css/print-display.css" rel="stylesheet">
 
 <div class="row text-center" style="width: 100%">
@@ -49,33 +56,43 @@ use app\modules\khoahoc\models\KhoaHoc;
 			</tr>
 			<tr>
 				<td style="text-align: left;width: 50%;padding-top:10px"><span>Thời gian từ <?= CustomFunc::convertYMDHISToDMYHI($start) ?> đến <?= CustomFunc::convertYMDHISToDMYHI($end) ?></span></td>
-				<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= User::getCurrentUser()->getHoTen() ?></span></td>
+				<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= Html::encode($currentUser ? $currentUser->getHoTen() : '') ?></span></td>
 			</tr>
 			<tr>
-				<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= $byuser ? User::findOne($byuser)->ho_ten : 'Tất cả' ?></span></td>
+				<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= Html::encode($byUserName) ?></span></td>
 				<td style="text-align: left;width: 50%;"><span>Sắp xếp: </span>
-					<?= $sortby == 'hang' ? 'Theo hạng đào tạo' : 'Theo ngày nhận hồ sơ'  ?>
+					<?= $sortby == 'hang' ? 'Theo hạng đào tạo' : ($sortby == 'sohd' ? 'Theo số hóa đơn' : 'Theo ngày nhận hồ sơ') ?>
 				</td>
 			</tr>
 		</table>
+<?php else: ?>
+	<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 small text-muted px-1 gap-2">
+		<span>
+			<i class="fa fa-clock me-1"></i>
+			Khoảng thời gian: <strong><?= CustomFunc::convertYMDHISToDMYHI($start) ?></strong> - <strong><?= CustomFunc::convertYMDHISToDMYHI($end) ?></strong>
+			· Nhân viên: <strong><?= Html::encode($byUserName) ?></strong>
+		</span>
+		<span>Tổng số phiếu: <strong class="text-primary"><?= count($model) ?> phiếu</strong></span>
+	</div>
+<?php endif; ?>
 
 
-		<table class="table-content" style="width: 100%; margin-top:5px;">
-			<thead>
-				<tr>
+		<table class="<?= $isPrint ? 'table-content' : 'table table-sm table-bordered table-hover mb-0 align-middle' ?>" style="width: 100%; margin-top:5px;">
+			<thead class="<?= $isPrint ? '' : 'table-light' ?>">
+				<tr class="text-center">
 					<th width="40" rowspan="2">STT</th>
-					<th width="120" rowspan="2">Số phiếu</th>
+					<th width="95" rowspan="2">Số phiếu</th>
 					<th width="120" rowspan="2">Thời gian</th>
 					<th width="140" rowspan="2">GV hướng dẫn</th>
 					<th width="150" rowspan="2">Tên KH</th>
-					<th width="70" rowspan="2">Số điện thoại</th>
-					<th width="150" colspan="2">Số tiền</th>
-					<th width="75" rowspan="2">Chiết khấu</th>
-					<th width="70" rowspan="2">Ghi chú</th>
+					<th width="95" rowspan="2">Số điện thoại</th>
+					<th width="170" colspan="2">Số tiền</th>
+					<th width="85" rowspan="2">Chiết khấu</th>
+					<th width="90" rowspan="2">Ghi chú</th>
 				</tr>
-				<tr>
-					<th width="75">Tiền mặt</th>
-					<th width="75">Chuyển khoản</th>
+				<tr class="text-center">
+					<th width="85">Tiền mặt</th>
+					<th width="85">Chuyển khoản</th>
 				</tr>
 
 			</thead>
@@ -88,7 +105,7 @@ use app\modules\khoahoc\models\KhoaHoc;
 				if ($model == null) {
 				?>
 					<tr>
-						<td colspan="10" style="text-align:center">Không có</td>
+						<td colspan="10" style="text-align:center" class="text-muted py-3">Không có dữ liệu phiếu thu trong khoảng thời gian này.</td>
 					</tr>
 					<?php
 				} else {
@@ -99,30 +116,31 @@ use app\modules\khoahoc\models\KhoaHoc;
 							$tongCK += $item->so_tien;
 						$tongChietKhau += (float)($item->chiet_khau ?? 0);
 					?>
-						<tr style="<?= $item->so_tien < 0 ? 'color:red' : '' ?>">
+						<tr style="<?= $item->so_tien < 0 ? 'color:red' : '' ?>" class="<?= (!$isPrint && $item->so_tien < 0) ? 'text-danger' : '' ?>">
 							<td style="text-align:center"><?= ($indexCt + 1) ?></td>
 							<td style="text-align:center"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
 							<td style="text-align:center"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
-							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? $item->lichThue->giaoVien->ho_ten : '' ?></td>
-							<td style="text-align:left"><?= $item->lichThue->khachHang ? $item->lichThue->khachHang->ho_ten : '' ?></td>
-							<td style="text-align:left"><?= $item->lichThue->khachHang ? $item->lichThue->khachHang->so_dien_thoai : '' ?></td>
+							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? Html::encode($item->lichThue->giaoVien->ho_ten) : '' ?></td>
+							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->khachHang) ? Html::encode($item->lichThue->khachHang->ho_ten) : '' ?></td>
+							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->khachHang) ? Html::encode($item->lichThue->khachHang->so_dien_thoai) : '' ?></td>
 							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM' ? number_format($item->so_tien) : '' ?></td>
 							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK' ? number_format($item->so_tien) : '' ?></td>
 							<td style="text-align:right"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
-							<td style="text-align:left"><?= $item->ghi_chu ?></td>
+							<td style="text-align:left"><?= Html::encode($item->ghi_chu) ?></td>
 						</tr>
 				<?php }
 				} ?>
-				<tr style="font-weight: bold">
-					<td colspan="6" align="right">TỔNG CỘNG</td>
-					<td align="right"><?= number_format($tongTM) ?></td>
-					<td align="right"><?= number_format($tongCK) ?></td>
-					<td align="right"><?= number_format($tongChietKhau) ?></td>
+				<tr style="font-weight: bold" class="<?= $isPrint ? '' : 'table-secondary' ?>">
+					<td colspan="6" align="right" style="text-align: right;">TỔNG CỘNG</td>
+					<td align="right" style="text-align: right;"><?= number_format($tongTM) ?></td>
+					<td align="right" style="text-align: right;"><?= number_format($tongCK) ?></td>
+					<td align="right" style="text-align: right;"><?= number_format($tongChietKhau) ?></td>
 					<td></td>
 				</tr>
 			</tbody>
 		</table>
 
+<?php if ($isPrint): ?>
 		<table id="table-ky-ten" style="width: 100%; margin-top:5px;">
 			<tr>
 				<td>KẾ TOÁN</td>
@@ -137,10 +155,10 @@ use app\modules\khoahoc\models\KhoaHoc;
 			<tr>
 				<td></td>
 				<td></td>
-				<td style="padding-top:40px;font-size:13pt"><?= $byuser ? User::findOne($byuser)->ho_ten : '' ?></td>
+				<td style="padding-top:40px;font-size:13pt"><?= $byUserModel ? Html::encode($byUserModel->ho_ten) : '' ?></td>
 			</tr>
 		</table>
 
 	</div>
-	/
 </div>
+<?php endif; ?>

@@ -1,11 +1,18 @@
 <?php
+use yii\helpers\Html;
 use app\modules\user\models\User;
 use app\custom\CustomFunc;
 use app\modules\hocvien\models\HangDaoTao;
 use app\modules\hocvien\models\base\HocVienBase;
 use app\modules\khoahoc\models\KhoaHoc;
+
+$isPrint = (($mode ?? 'print') !== 'preview');
+$currentUser = User::getCurrentUser();
+$byUserModel = $byuser ? User::findOne($byuser) : null;
+$byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 ?>
 
+<?php if ($isPrint): ?>
 <link href="/css/print-display.css" rel="stylesheet">
 
 <div class="row text-center" style="width: 100%">
@@ -48,29 +55,39 @@ use app\modules\khoahoc\models\KhoaHoc;
     		</tr>
     		<tr>
     			<td style="text-align: left;width: 50%;padding-top:10px"><span>Thời gian từ <?= CustomFunc::convertYMDHISToDMYHI($start) ?> đến <?= CustomFunc::convertYMDHISToDMYHI($end) ?></span></td>
-    			<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= User::getCurrentUser()->getHoTen() ?></span></td>
+    			<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= Html::encode($currentUser ? $currentUser->getHoTen() : '') ?></span></td>
     		</tr>
     		<tr>    			
-    			<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= $byuser ? User::findOne($byuser)->ho_ten : 'Tất cả' ?></span></td>
+    			<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= Html::encode($byUserName) ?></span></td>
     			<td style="text-align: left;width: 50%;"><span>Sắp xếp: </span>
     				<?= $sortby=='hang'? 'Theo hạng đào tạo' : 'Theo ngày nhận hồ sơ'  ?>
     			</td>
     		</tr> 		
     	</table>
+<?php else: ?>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 small text-muted px-1 gap-2">
+        <span>
+            <i class="fa fa-clock me-1"></i>
+            Khoảng thời gian: <strong><?= CustomFunc::convertYMDHISToDMYHI($start) ?></strong> - <strong><?= CustomFunc::convertYMDHISToDMYHI($end) ?></strong>
+            · Nhân viên: <strong><?= Html::encode($byUserName) ?></strong>
+        </span>
+        <span>Tổng số xe: <strong class="text-primary"><?= count($model) ?> xe</strong></span>
+    </div>
+<?php endif; ?>
         
         
-        <table class="table-content" style="width: 100%; margin-top:5px;">
-        	<thead>
-        		<tr>
-        			<th width="20" rowspan="2">STT</th>
-        			<th width="60" rowspan="2">Mã số xe</th>
-        			<th width="120" rowspan="2">Biển số xe</th>
-        			<th width="70" rowspan="2">Chiết khấu</th>
-        			<th width="140" colspan="2">Số tiền</th>
+        <table class="<?= $isPrint ? 'table-content' : 'table table-sm table-bordered table-hover mb-0 align-middle' ?>" style="width: 100%; margin-top:5px;">
+        	<thead class="<?= $isPrint ? '' : 'table-light' ?>">
+        		<tr class="text-center">
+        			<th width="45" rowspan="2">STT</th>
+        			<th width="80" rowspan="2">Mã số xe</th>
+        			<th width="140" rowspan="2">Biển số xe</th>
+        			<th width="100" rowspan="2">Chiết khấu</th>
+        			<th width="200" colspan="2">Số tiền</th>
         		</tr>
-        		<tr>
-        			<th width="70">Tiền mặt</th>
-        			<th width="70">Chuyển khoản</th>
+        		<tr class="text-center">
+        			<th width="100">Tiền mặt</th>
+        			<th width="100">Chuyển khoản</th>
         		</tr>
         		  
         	</thead> 
@@ -83,7 +100,7 @@ use app\modules\khoahoc\models\KhoaHoc;
         	if($model==null){
         	?>
         	<tr>
-            	<td colspan="6" style="text-align:center">Không có</td>
+            	<td colspan="6" style="text-align:center" class="text-muted py-3">Không có dữ liệu doanh thu theo xe trong khoảng thời gian này.</td>
             </tr>
         	<?php 
         	} else {
@@ -94,8 +111,8 @@ use app\modules\khoahoc\models\KhoaHoc;
             ?>
             <tr>
             	<td style="text-align:center"><?= ($indexCt+1) ?></td>
-            	<td style="text-align:center"><?= ($item->lichThue && $item->lichThue->xe) ? $item->lichThue->xe->ma_so : '' ?></td>
-            	<td style="text-align:center"><?= ($item->lichThue && $item->lichThue->xe) ? $item->lichThue->xe->bien_so_xe : '' ?></td>
+            	<td style="text-align:center"><?= ($item->lichThue && $item->lichThue->xe) ? Html::encode($item->lichThue->xe->ma_so) : '-' ?></td>
+            	<td style="text-align:center" class="fw-bold"><?= ($item->lichThue && $item->lichThue->xe) ? Html::encode($item->lichThue->xe->bien_so_xe) : '-' ?></td>
 				<td style="text-align:right"><?= number_format((float)$item->tongChietKhau) ?></td>
             	<td style="text-align:right"><?= number_format((float)$item->tongTienMat) ?></td>
             	<td style="text-align:right"><?= number_format((float)$item->tongChuyenKhoan) ?></td>
@@ -103,15 +120,16 @@ use app\modules\khoahoc\models\KhoaHoc;
 
             </tr>
             <?php }} ?>	
-            <tr style="font-weight: bold">
-            	<td colspan="3" align="right">TỔNG CỘNG</td>
-            	<td align="right"><?= number_format($tongCKhau) ?></td>
-            	<td align="right"><?= number_format($tongTM) ?></td>
-            	<td align="right"><?= number_format($tongCK) ?></td>
+            <tr style="font-weight: bold" class="<?= $isPrint ? '' : 'table-secondary' ?>">
+            	<td colspan="3" align="right" style="text-align: right;">TỔNG CỘNG</td>
+            	<td align="right" style="text-align: right;"><?= number_format($tongCKhau) ?></td>
+            	<td align="right" style="text-align: right;"><?= number_format($tongTM) ?></td>
+            	<td align="right" style="text-align: right;"><?= number_format($tongCK) ?></td>
             </tr>
             </tbody>
         </table>
-        
+
+<?php if ($isPrint): ?>        
         <table id="table-ky-ten" style="width: 100%; margin-top:5px;">
     		<tr>
     			<td>KẾ TOÁN</td>
@@ -126,9 +144,10 @@ use app\modules\khoahoc\models\KhoaHoc;
     		<tr>
         		<td></td>
         		<td></td>
-    			<td style="padding-top:40px;font-size:13pt"><?= $byuser ? User::findOne($byuser)->ho_ten : '' ?></td>
+    			<td style="padding-top:40px;font-size:13pt"><?= $byUserModel ? Html::encode($byUserModel->ho_ten) : '' ?></td>
     		</tr>
     	</table>
     	
     </div>
 </div>
+<?php endif; ?>

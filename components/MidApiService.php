@@ -209,4 +209,246 @@ class MidApiService extends Component
         $token = $this->login();
         return $this->getRealtimeGps($token);
     }
+
+    /**
+     * Gọi API lịch sử hành trình (/api/v2/reports/playback) cho 1 thiết bị IMEI
+     * @param string $imei
+     * @param int|string $startTimestamp Unix timestamp (giây)
+     * @param int|string $endTimestamp Unix timestamp (giây)
+     * @param string|null $token
+     * @return array
+     * @throws \Exception
+     */
+    public function getPlayback($imei, $startTimestamp, $endTimestamp, $token = null)
+    {
+        if (empty($token)) {
+            $token = $this->login();
+        }
+
+        $params = [
+            'imei' => trim((string)$imei),
+            'start_date' => (string)(int)$startTimestamp,
+            'end_date' => (string)(int)$endTimestamp,
+        ];
+
+        $headers = $this->generateHeaders('GET', $params);
+        $headers['Authorization'] = 'Bearer ' . $token;
+
+        $client = new Client(['baseUrl' => $this->baseUrl]);
+        $response = $client->createRequest()
+            ->setMethod('GET')
+            ->setUrl('/api/v2/reports/playback?' . http_build_query($params))
+            ->addHeaders($headers)
+            ->send();
+
+        if ($response->isOk) {
+            return $response->data;
+        }
+
+        $errMsg = $this->parseApiError($response, "Lấy playback GPS ({$imei})");
+        Yii::error("Lỗi lấy playback MID: " . $errMsg, __METHOD__);
+        throw new \Exception($errMsg);
+    }
+
+    /**
+     * Tổng hợp thời gian bật máy (acc=1), thời gian di chuyển (speed>0) và quãng đường (km) từ mảng route playback.
+     *
+     * @param array $route
+     * @return array ['acc_seconds' => int, 'moving_seconds' => int, 'distance_km' => float, 'points_count' => int]
+     */
+    public static function summarizePlaybackRoute(array $route)
+    {
+        $pointsCount = count($route);
+        if ($pointsCount === 0) {
+            return [
+                'acc_seconds' => 0,
+                'moving_seconds' => 0,
+                'distance_km' => 0.0,
+                'points_count' => 0,
+            ];
+        }
+
+        usort($route, function ($a, $b) {
+            return ((int)($a['time'] ?? 0)) <=> ((int)($b['time'] ?? 0));
+        });
+
+        $accSeconds = 0;
+        $movingSeconds = 0;
+        $distMeters = 0.0;
+        $hasTotalDistance = false;
+        $prev = null;
+
+        foreach ($route as $curr) {
+            if (!is_array($curr) || empty($curr['time'])) {
+                continue;
+            }
+            if ($prev !== null) {
+                $dt = (int)$curr['time'] - (int)$prev['time'];
+                // Chỉ cộng dồn khoảng thời gian hợp lệ (<= 300s giữa 2 bản tin GPS liên tiếp để tránh tính khoảng mất tín hiệu dài)
+                if ($dt > 0 && $dt <= 300) {
+                    if ((int)($prev['acc'] ?? 0) === 1 && (int)($curr['acc'] ?? 0) === 1) {
+                        $accSeconds += $dt;
+                    }
+                    if ((float)($prev['speed'] ?? 0) > 0 || (float)($curr['speed'] ?? 0) > 0) {
+                        $movingSeconds += $dt;
+                    }
+                }
+                if (isset($curr['total_distance'], $prev['total_distance'])) {
+                    $hasTotalDistance = true;
+                    $delta = (float)$curr['total_distance'] - (float)$prev['total_distance'];
+                    if ($delta > 0 && $delta < 500000) {
+                        $distMeters += $delta;
+                    }
+                }
+            }
+            $prev = $curr;
+        }
+
+        $distanceKm = 0.0;
+        if ($hasTotalDistance) {
+            $distanceKm = round($distMeters / 1000, 2);
+        } elseif (isset($route[$pointsCount - 1]['distance'])) {
+            $distanceKm = round(((float)$route[$pointsCount - 1]['distance']) / 10, 2);
+        }
+
+        return [
+            'acc_seconds' => $accSeconds,
+            'moving_seconds' => $movingSeconds,
+            'distance_km' => $distanceKm,
+            'points_count' => $pointsCount,
+        ];
+    }
+
+    /**
+     * Gọi song song API /api/v2/reports/playback cho danh sách nhiều IMEI bằng curl_multi.
+     *
+     * @param array $imeiList
+     * @param int $startTimestamp
+     * @param int $endTimestamp
+     * @param int $concurrency
+     * @return array [imei => ['ok' => bool, 'acc_seconds' => int, 'moving_seconds' => int, 'distance_km' => float, 'points_count' => int, 'error' => string|null]]
+     */
+    public function fetchPlaybackBatch(array $imeiList, $startTimestamp, $endTimestamp, $concurrency = 8)
+    {
+        $uniqueImeis = array_values(array_unique(array_filter(array_map('trim', $imeiList))));
+        if (empty($uniqueImeis)) {
+            return [];
+        }
+
+        $token = $this->login();
+        $results = [];
+        $baseUrl = rtrim($this->baseUrl, '/');
+        $startStr = (string)(int)$startTimestamp;
+        $endStr = (string)(int)$endTimestamp;
+        $chunks = array_chunk($uniqueImeis, max(1, (int)$concurrency));
+
+        foreach ($chunks as $chunk) {
+            if (function_exists('curl_multi_init')) {
+                $mh = curl_multi_init();
+                $handles = [];
+                foreach ($chunk as $imei) {
+                    $params = [
+                        'imei' => $imei,
+                        'start_date' => $startStr,
+                        'end_date' => $endStr,
+                    ];
+                    $headers = $this->generateHeaders('GET', $params);
+                    $headers['Authorization'] = 'Bearer ' . $token;
+                    $curlHeaders = [];
+                    foreach ($headers as $k => $v) {
+                        $curlHeaders[] = $k . ': ' . $v;
+                    }
+
+                    $ch = curl_init();
+                    curl_setopt_array($ch, [
+                        CURLOPT_URL => $baseUrl . '/api/v2/reports/playback?' . http_build_query($params),
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_CONNECTTIMEOUT => 8,
+                        CURLOPT_TIMEOUT => 20,
+                        CURLOPT_HTTPHEADER => $curlHeaders,
+                        CURLOPT_SSL_VERIFYPEER => false,
+                        CURLOPT_SSL_VERIFYHOST => false,
+                    ]);
+                    curl_multi_add_handle($mh, $ch);
+                    $handles[$imei] = $ch;
+                }
+
+                $running = null;
+                do {
+                    $status = curl_multi_exec($mh, $running);
+                    if ($running > 0) {
+                        if (curl_multi_select($mh, 0.2) === -1) {
+                            usleep(10000);
+                        }
+                    }
+                } while ($running > 0 && $status === CURLM_OK);
+
+                foreach ($handles as $imei => $ch) {
+                    $errNo = curl_errno($ch);
+                    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    $body = curl_multi_getcontent($ch);
+                    curl_multi_remove_handle($mh, $ch);
+                    curl_close($ch);
+
+                    if ($errNo !== 0 || $httpCode < 200 || $httpCode >= 400 || !is_string($body)) {
+                        $results[$imei] = [
+                            'ok' => false,
+                            'acc_seconds' => 0,
+                            'moving_seconds' => 0,
+                            'distance_km' => 0.0,
+                            'points_count' => 0,
+                            'error' => "HTTP {$httpCode} (curl {$errNo})",
+                        ];
+                        continue;
+                    }
+
+                    $decoded = json_decode($body, true);
+                    if (!is_array($decoded) || (isset($decoded['status']) && (int)$decoded['status'] !== 200 && (int)$decoded['status'] !== 1 && $decoded['result'] !== true)) {
+                        $results[$imei] = [
+                            'ok' => false,
+                            'acc_seconds' => 0,
+                            'moving_seconds' => 0,
+                            'distance_km' => 0.0,
+                            'points_count' => 0,
+                            'error' => $decoded['message'] ?? 'Dữ liệu API không hợp lệ',
+                        ];
+                        continue;
+                    }
+
+                    $route = $decoded['data']['route'] ?? [];
+                    if (!is_array($route)) {
+                        $route = [];
+                    }
+                    $summary = self::summarizePlaybackRoute($route);
+                    $summary['ok'] = true;
+                    $summary['error'] = null;
+                    $results[$imei] = $summary;
+                }
+                curl_multi_close($mh);
+            } else {
+                foreach ($chunk as $imei) {
+                    try {
+                        $decoded = $this->getPlayback($imei, $startTimestamp, $endTimestamp, $token);
+                        $route = $decoded['data']['route'] ?? [];
+                        $summary = self::summarizePlaybackRoute(is_array($route) ? $route : []);
+                        $summary['ok'] = true;
+                        $summary['error'] = null;
+                        $results[$imei] = $summary;
+                    } catch (\Throwable $e) {
+                        $results[$imei] = [
+                            'ok' => false,
+                            'acc_seconds' => 0,
+                            'moving_seconds' => 0,
+                            'distance_km' => 0.0,
+                            'points_count' => 0,
+                            'error' => $e->getMessage(),
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $results;
+    }
 }
