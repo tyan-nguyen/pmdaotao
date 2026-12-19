@@ -65,6 +65,7 @@ use app\modules\khoahoc\models\KhoaHoc;
         			<th width="40" rowspan="2">STT</th>
         			<th width="120" rowspan="2">Số phiếu</th>
         			<th width="120" rowspan="2">Thời gian</th>
+        			<th width="140" rowspan="2">GV hướng dẫn</th>
         			<th width="150" rowspan="2">Tên KH</th>
         			<th width="70" rowspan="2">Số điện thoại</th>
         			<th width="150" colspan="2" >Số tiền</th>
@@ -86,7 +87,7 @@ use app\modules\khoahoc\models\KhoaHoc;
         	if($model==null){
         	?>
         	<tr>
-            	<td colspan="9" style="text-align:center">Không có</td>
+            	<td colspan="10" style="text-align:center">Không có</td>
             </tr>
         	<?php 
         	} else {
@@ -101,6 +102,7 @@ use app\modules\khoahoc\models\KhoaHoc;
             	<td style="text-align:center"><?= ($indexCt+1) ?></td>
             	<td style="text-align:center"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
             	<td style="text-align:center"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
+            	<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? $item->lichThue->giaoVien->ho_ten : '' ?></td>
             	<td style="text-align:left"><?= $item->lichThue->khachHang?$item->lichThue->khachHang->ho_ten:'' ?></td>
             	<td style="text-align:left"><?= $item->lichThue->khachHang?$item->lichThue->khachHang->so_dien_thoai:'' ?></td>
             	<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM'?number_format($item->so_tien):'' ?></td>
@@ -110,7 +112,7 @@ use app\modules\khoahoc\models\KhoaHoc;
             </tr>
             <?php }} ?>	
             <tr style="font-weight: bold">
-            	<td colspan="5" align="right">TỔNG CỘNG</td>
+            	<td colspan="6" align="right">TỔNG CỘNG</td>
             	<td align="right"><?= number_format($tongTM) ?></td>
             	<td align="right"><?= number_format($tongCK) ?></td>
             	<td align="right"><?= number_format($tongChietKhau) ?></td>
