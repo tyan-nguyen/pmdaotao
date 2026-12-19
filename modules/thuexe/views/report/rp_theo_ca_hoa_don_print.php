@@ -68,6 +68,7 @@ use app\modules\khoahoc\models\KhoaHoc;
         			<th width="150" rowspan="2">Tên KH</th>
         			<th width="70" rowspan="2">Số điện thoại</th>
         			<th width="150" colspan="2" >Số tiền</th>
+        			<th width="75" rowspan="2">Chiết khấu</th>
         			<th width="70" rowspan="2">Ghi chú</th>
         		</tr> 
         		<tr>
@@ -80,11 +81,12 @@ use app\modules\khoahoc\models\KhoaHoc;
         
         	<?php 
         	$tongTM = 0;
-        	$tongCK =0;
+        	$tongCK = 0;
+        	$tongChietKhau = 0;
         	if($model==null){
         	?>
         	<tr>
-            	<td colspan="7" style="text-align:center">Không có</td>
+            	<td colspan="9" style="text-align:center">Không có</td>
             </tr>
         	<?php 
         	} else {
@@ -93,6 +95,7 @@ use app\modules\khoahoc\models\KhoaHoc;
         	            $tongTM += $item->so_tien;
     	            if($item->hinh_thuc_thanh_toan == 'CK')
     	                $tongCK += $item->so_tien;
+    	            $tongChietKhau += (float)($item->chiet_khau ?? 0);
             ?>
             <tr style="<?= $item->so_tien < 0 ? 'color:red': '' ?>">
             	<td style="text-align:center"><?= ($indexCt+1) ?></td>
@@ -102,6 +105,7 @@ use app\modules\khoahoc\models\KhoaHoc;
             	<td style="text-align:left"><?= $item->lichThue->khachHang?$item->lichThue->khachHang->so_dien_thoai:'' ?></td>
             	<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM'?number_format($item->so_tien):'' ?></td>
             	<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK'?number_format($item->so_tien):'' ?></td>
+            	<td style="text-align:right"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
             	<td style="text-align:left"><?= $item->ghi_chu ?></td>
             </tr>
             <?php }} ?>	
@@ -109,6 +113,7 @@ use app\modules\khoahoc\models\KhoaHoc;
             	<td colspan="5" align="right">TỔNG CỘNG</td>
             	<td align="right"><?= number_format($tongTM) ?></td>
             	<td align="right"><?= number_format($tongCK) ?></td>
+            	<td align="right"><?= number_format($tongChietKhau) ?></td>
             	<td></td>
             </tr>
             </tbody>
