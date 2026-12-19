@@ -208,6 +208,52 @@ return [
         },
         'headerOptions' => ['style' => 'width: 120px; min-width: 120px; max-width: 120px;'],
     ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'id_giao_vien',
+        'value' => function ($model) {
+            return $model->giaoVien ? $model->giaoVien->ho_ten : '';
+        },
+        'label' => 'Ng. hướng dẫn',
+        'contentOptions' => function ($model) {
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
+    ],
+    /* [
+        'class'=>'\kartik\grid\DataColumn',
+        'attribute'=>'loai_khach_hang',
+    ], */
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'id_khach_hang',
+        'value' => function ($model) {
+            return $model->khachHang ? $model->khachHang->ho_ten : '';
+        },
+        'contentOptions' => function ($model) {
+            return [
+                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
+                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
+            ];
+        },
+        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
+    ],
+
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'SĐT',
+        'value' => function ($model) {
+            return $model->khachHang ? $model->khachHang->so_dien_thoai : '';
+        },
+        'contentOptions' => function ($model) {
+            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang), 'style' => 'text-align:center'];
+        },
+        'width' => '100px'
+    ],
+
     /* [
         'class'=>'\kartik\grid\DataColumn',
         'attribute'=>'loai_giao_vien',
@@ -335,52 +381,6 @@ return [
             }
             return ['class' => $cls, 'style' => 'text-align:right;font-weight:bold'];
         }
-    ],
-
-
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'attribute' => 'id_giao_vien',
-        'value' => function ($model) {
-            return $model->giaoVien ? $model->giaoVien->ho_ten : '';
-        },
-        'label' => 'Ng. hướng dẫn',
-        'contentOptions' => function ($model) {
-            return [
-                'class' => 'trang-thai-' . strtolower($model->loai_giao_vien),
-                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
-            ];
-        },
-        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
-    ],
-    /* [
-        'class'=>'\kartik\grid\DataColumn',
-        'attribute'=>'loai_khach_hang',
-    ], */
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'attribute' => 'id_khach_hang',
-        'value' => function ($model) {
-            return $model->khachHang ? $model->khachHang->ho_ten : '';
-        },
-        'contentOptions' => function ($model) {
-            return [
-                'class' => 'trang-thai-' . strtolower($model->loai_khach_hang),
-                'style' => 'width: 175px; min-width: 175px; max-width: 175px; white-space: normal;'
-            ];
-        },
-        'headerOptions' => ['style' => 'width: 175px; min-width: 175px; max-width: 175px;'],
-    ],
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'label' => 'SĐT',
-        'value' => function ($model) {
-            return $model->khachHang ? $model->khachHang->so_dien_thoai : '';
-        },
-        'contentOptions' => function ($model) {
-            return ['class' => 'trang-thai-' . strtolower($model->loai_khach_hang), 'style' => 'text-align:center'];
-        },
-        'width' => '100px'
     ],
 
     [
