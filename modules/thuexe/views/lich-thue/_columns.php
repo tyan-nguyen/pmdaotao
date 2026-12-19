@@ -148,13 +148,7 @@ return [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
     ],
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'label' => 'Mã',
-        'attribute' => 'id',
-        'width' => '50px',
-        'contentOptions' => ['style' => 'text-align:center'],
-    ],
+
     [
         'class' => '\kartik\grid\DataColumn',
         'label' => 'Hình ảnh',
@@ -168,6 +162,37 @@ return [
             ]) : '<span class="badge bg-warning">Chưa có hình</span>';
         },
         'format' => 'raw',
+        'contentOptions' => ['style' => 'text-align:center'],
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'attribute' => 'trang_thai',
+        'value' => function ($model) {
+            $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
+            if ($model->isLichTachCon()) {
+                $html .= '<div class="mt-1 small">' . Html::a(
+                    '<i class="fa fa-level-up-alt me-1"></i>Tách từ #' . (int)$model->id_lich_goc,
+                    ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
+                    ['role' => 'modal-remote', 'class' => 'text-primary text-decoration-none']
+                ) . '</div>';
+            } elseif ($model->trang_thai === LichThue::TT_TACHLICH) {
+                $childCount = count(array_filter($model->lichTachs, function ($c) {
+                    return $c->trang_thai !== LichThue::TT_HUYLICH;
+                }));
+                $html .= '<div class="mt-1 small text-muted">' . $childCount . ' lịch (' . round($model->getTongGioDaTach(), 2) . '/' . round((float)$model->so_gio, 2) . 'h)</div>';
+            } elseif ($model->trang_thai === LichThue::TT_HUYLICH && !empty($model->ly_do_huy)) {
+                $html .= '<div class="mt-1 small text-danger" title="' . Html::encode($model->ly_do_huy) . '">Lý do: ' . Html::encode(mb_strimwidth($model->ly_do_huy, 0, 40, '...')) . '</div>';
+            }
+            return $html;
+        },
+        'format' => 'raw',
+        'contentOptions' => ['style' => 'text-align:center'],
+    ],
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'label' => 'Mã',
+        'attribute' => 'id',
+        'width' => '50px',
         'contentOptions' => ['style' => 'text-align:center'],
     ],
     [
@@ -311,30 +336,7 @@ return [
             return ['class' => $cls, 'style' => 'text-align:right;font-weight:bold'];
         }
     ],
-    [
-        'class' => '\kartik\grid\DataColumn',
-        'attribute' => 'trang_thai',
-        'value' => function ($model) {
-            $html = LichThue::getDmTrangThaiLabelWithBadge($model->trang_thai);
-            if ($model->isLichTachCon()) {
-                $html .= '<div class="mt-1 small">' . Html::a(
-                    '<i class="fa fa-level-up-alt me-1"></i>Tách từ #' . (int)$model->id_lich_goc,
-                    ['/thuexe/lich-thue/update', 'id' => $model->id_lich_goc],
-                    ['role' => 'modal-remote', 'class' => 'text-primary text-decoration-none']
-                ) . '</div>';
-            } elseif ($model->trang_thai === LichThue::TT_TACHLICH) {
-                $childCount = count(array_filter($model->lichTachs, function ($c) {
-                    return $c->trang_thai !== LichThue::TT_HUYLICH;
-                }));
-                $html .= '<div class="mt-1 small text-muted">' . $childCount . ' lịch (' . round($model->getTongGioDaTach(), 2) . '/' . round((float)$model->so_gio, 2) . 'h)</div>';
-            } elseif ($model->trang_thai === LichThue::TT_HUYLICH && !empty($model->ly_do_huy)) {
-                $html .= '<div class="mt-1 small text-danger" title="' . Html::encode($model->ly_do_huy) . '">Lý do: ' . Html::encode(mb_strimwidth($model->ly_do_huy, 0, 40, '...')) . '</div>';
-            }
-            return $html;
-        },
-        'format' => 'raw',
-        'contentOptions' => ['style' => 'text-align:center'],
-    ],
+
 
     [
         'class' => '\kartik\grid\DataColumn',

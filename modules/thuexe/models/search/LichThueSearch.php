@@ -6,6 +6,7 @@ use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\modules\thuexe\models\LichThue;
+use app\modules\thuexe\models\Xe;
 use app\custom\CustomFunc;
 
 /**
@@ -13,16 +14,28 @@ use app\custom\CustomFunc;
  */
 class LichThueSearch extends LichThue
 {
+    public $id_loai_xe;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'nguoi_tao'], 'integer'],
+            [['id', 'id_lich_goc', 'id_giao_vien', 'id_khach_hang', 'id_xe', 'id_loai_xe', 'nguoi_tao'], 'integer'],
             [['loai_giao_vien', 'loai_khach_hang', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc', 'trang_thai', 'ghi_chu', 'thoi_gian_tao', 'ngay_bat_dau', 'idHocVien', 'idKhachNgoai', 'idGiaoVien', 'idGiaoVienNgoai'], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
         ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return array_merge(parent::attributeLabels(), [
+            'id_loai_xe' => 'Loại xe',
+        ]);
     }
 
     /**
@@ -113,6 +126,11 @@ class LichThueSearch extends LichThue
     	        'id_giao_vien' => $this->idGiaoVienNgoai,
     	    ]);
     	}
+    	if (!empty($this->id_loai_xe)) {
+    	    $query->andWhere([
+    	        'id_xe' => Xe::find()->select('id')->where(['id_loai_xe' => $this->id_loai_xe]),
+    	    ]);
+    	}
 
         $query->andFilterWhere(['like', 'loai_giao_vien', $this->loai_giao_vien])
             ->andFilterWhere(['like', 'loai_khach_hang', $this->loai_khach_hang])
@@ -194,6 +212,11 @@ class LichThueSearch extends LichThue
             if($this->idGiaoVienNgoai){
                 $query->andFilterWhere([
                     'id_giao_vien' => $this->idGiaoVienNgoai,
+                ]);
+            }
+            if (!empty($this->id_loai_xe)) {
+                $query->andWhere([
+                    'id_xe' => Xe::find()->select('id')->where(['id_loai_xe' => $this->id_loai_xe]),
                 ]);
             }
             
