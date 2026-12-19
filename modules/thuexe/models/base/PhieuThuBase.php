@@ -32,6 +32,8 @@ class PhieuThuBase extends PtxPhieuThu
 {
     public $tongTienNop; //su dung trong report
     public $tongChietKhau; //su dung trong report
+    public $tongTienMat; //su dung trong report
+    public $tongChuyenKhoan; //su dung trong report
 
     const PHIEUTHULABEL = 'PHIEUTHU';
     const PHIEUCHILABEL = 'PHIEUCHI';

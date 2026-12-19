@@ -1,4 +1,5 @@
 <?php
+
 use app\modules\user\models\User;
 use app\custom\CustomFunc;
 use app\modules\hocvien\models\HangDaoTao;
@@ -9,18 +10,18 @@ use app\modules\khoahoc\models\KhoaHoc;
 <link href="/css/print-display.css" rel="stylesheet">
 
 <div class="row text-center" style="width: 100%">
-    <div class="col-md-12" style="width: 100%"> 
-    	<table id="table-top" style="width: 100%">
-        	<tr>
-        		<td style="font-weight: bold; text-align: center;font-size: 13pt;width: 40%">TRUNG TÂM GDNN & SHLX NGUYỄN TRÌNH</td>
-        		<td></td>
-        	</tr>
-        	<tr>
-        		<td style="font-weight: bold; text-align: center;font-size: 13pt;width: 40%">***</td>
-        		<td></td>
-        	</tr>
-       	</table>
-        <!-- <table id="table-top" style="width: 100%">
+	<div class="col-md-12" style="width: 100%">
+		<table id="table-top" style="width: 100%">
+			<tr>
+				<td style="font-weight: bold; text-align: center;font-size: 13pt;width: 40%">TRUNG TÂM GDNN & SHLX NGUYỄN TRÌNH</td>
+				<td></td>
+			</tr>
+			<tr>
+				<td style="font-weight: bold; text-align: center;font-size: 13pt;width: 40%">***</td>
+				<td></td>
+			</tr>
+		</table>
+		<!-- <table id="table-top" style="width: 100%">
         	<tr>
         		<td>
         			<img src="/libs/images/logo.png" width="175px" />
@@ -39,105 +40,107 @@ use app\modules\khoahoc\models\KhoaHoc;
         		
         	</tr>
         </table> -->
-        
-        <table id="table-tieu-de-1" style="width: 100%">
-    		<tr>    		
-    			<td colspan="2">
-    				<span class="phieu-h1">BÁO CÁO DOANH THU THUÊ XE THEO PHIẾU THU</span>
-    			</td>    			
-    		</tr>
-    		<tr>
-    			<td style="text-align: left;width: 50%;padding-top:10px"><span>Thời gian từ <?= CustomFunc::convertYMDHISToDMYHI($start) ?> đến <?= CustomFunc::convertYMDHISToDMYHI($end) ?></span></td>
-    			<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= User::getCurrentUser()->getHoTen() ?></span></td>
-    		</tr>
-    		<tr>    			
-    			<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= $byuser ? User::findOne($byuser)->ho_ten : 'Tất cả' ?></span></td>
-    			<td style="text-align: left;width: 50%;"><span>Sắp xếp: </span>
-    				<?= $sortby=='hang'? 'Theo hạng đào tạo' : 'Theo ngày nhận hồ sơ'  ?>
-    			</td>
-    		</tr> 		
-    	</table>
-        
-        
-        <table class="table-content" style="width: 100%; margin-top:5px;">
-        	<thead>
-        		<tr>
-        			<th width="40" rowspan="2">STT</th>
-        			<th width="120" rowspan="2">Số phiếu</th>
-        			<th width="120" rowspan="2">Thời gian</th>
-        			<th width="140" rowspan="2">GV hướng dẫn</th>
-        			<th width="150" rowspan="2">Tên KH</th>
-        			<th width="70" rowspan="2">Số điện thoại</th>
-        			<th width="150" colspan="2" >Số tiền</th>
-        			<th width="75" rowspan="2">Chiết khấu</th>
-        			<th width="70" rowspan="2">Ghi chú</th>
-        		</tr> 
-        		<tr>
-        			<th width="75" >Tiền mặt</th>
-        			<th width="75" >Chuyển khoản</th>
-        		</tr>
-        		  
-        	</thead> 
-        	<tbody>
-        
-        	<?php 
-        	$tongTM = 0;
-        	$tongCK = 0;
-        	$tongChietKhau = 0;
-        	if($model==null){
-        	?>
-        	<tr>
-            	<td colspan="10" style="text-align:center">Không có</td>
-            </tr>
-        	<?php 
-        	} else {
-        	    foreach ($model as $indexCt => $item){
-        	        if($item->hinh_thuc_thanh_toan == 'TM')
-        	            $tongTM += $item->so_tien;
-    	            if($item->hinh_thuc_thanh_toan == 'CK')
-    	                $tongCK += $item->so_tien;
-    	            $tongChietKhau += (float)($item->chiet_khau ?? 0);
-            ?>
-            <tr style="<?= $item->so_tien < 0 ? 'color:red': '' ?>">
-            	<td style="text-align:center"><?= ($indexCt+1) ?></td>
-            	<td style="text-align:center"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
-            	<td style="text-align:center"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
-            	<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? $item->lichThue->giaoVien->ho_ten : '' ?></td>
-            	<td style="text-align:left"><?= $item->lichThue->khachHang?$item->lichThue->khachHang->ho_ten:'' ?></td>
-            	<td style="text-align:left"><?= $item->lichThue->khachHang?$item->lichThue->khachHang->so_dien_thoai:'' ?></td>
-            	<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM'?number_format($item->so_tien):'' ?></td>
-            	<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK'?number_format($item->so_tien):'' ?></td>
-            	<td style="text-align:right"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
-            	<td style="text-align:left"><?= $item->ghi_chu ?></td>
-            </tr>
-            <?php }} ?>	
-            <tr style="font-weight: bold">
-            	<td colspan="6" align="right">TỔNG CỘNG</td>
-            	<td align="right"><?= number_format($tongTM) ?></td>
-            	<td align="right"><?= number_format($tongCK) ?></td>
-            	<td align="right"><?= number_format($tongChietKhau) ?></td>
-            	<td></td>
-            </tr>
-            </tbody>
-        </table>
-        
-        <table id="table-ky-ten" style="width: 100%; margin-top:5px;">
-    		<tr>
-    			<td>KẾ TOÁN</td>
-    			<td></td>
-    			<td>NGƯỜI NỘP</td>
-    		</tr>
-    		<tr>
-    			<td><span class="text-13">(Ký, Họ tên)</span></td>
-    			<td></td>
-    			<td><span class="text-13">(Ký, Họ tên)</span></td>
-    		</tr>
-    		<tr>
-        		<td></td>
-        		<td></td>
-    			<td style="padding-top:40px;font-size:13pt"><?= $byuser ? User::findOne($byuser)->ho_ten : '' ?></td>
-    		</tr>
-    	</table>
-    	
-    </div>
+
+		<table id="table-tieu-de-1" style="width: 100%">
+			<tr>
+				<td colspan="2">
+					<span class="phieu-h1">BÁO CÁO DOANH THU THUÊ XE THEO PHIẾU THU</span>
+				</td>
+			</tr>
+			<tr>
+				<td style="text-align: left;width: 50%;padding-top:10px"><span>Thời gian từ <?= CustomFunc::convertYMDHISToDMYHI($start) ?> đến <?= CustomFunc::convertYMDHISToDMYHI($end) ?></span></td>
+				<td style="text-align: left;width: 50%;padding-top:10px"><span>Nhân viên xuất báo cáo: <?= User::getCurrentUser()->getHoTen() ?></span></td>
+			</tr>
+			<tr>
+				<td style="text-align: left;width: 50%"><span>Nhân viên nhận hồ sơ: <?= $byuser ? User::findOne($byuser)->ho_ten : 'Tất cả' ?></span></td>
+				<td style="text-align: left;width: 50%;"><span>Sắp xếp: </span>
+					<?= $sortby == 'hang' ? 'Theo hạng đào tạo' : 'Theo ngày nhận hồ sơ'  ?>
+				</td>
+			</tr>
+		</table>
+
+
+		<table class="table-content" style="width: 100%; margin-top:5px;">
+			<thead>
+				<tr>
+					<th width="40" rowspan="2">STT</th>
+					<th width="120" rowspan="2">Số phiếu</th>
+					<th width="120" rowspan="2">Thời gian</th>
+					<th width="140" rowspan="2">GV hướng dẫn</th>
+					<th width="150" rowspan="2">Tên KH</th>
+					<th width="70" rowspan="2">Số điện thoại</th>
+					<th width="150" colspan="2">Số tiền</th>
+					<th width="75" rowspan="2">Chiết khấu</th>
+					<th width="70" rowspan="2">Ghi chú</th>
+				</tr>
+				<tr>
+					<th width="75">Tiền mặt</th>
+					<th width="75">Chuyển khoản</th>
+				</tr>
+
+			</thead>
+			<tbody>
+
+				<?php
+				$tongTM = 0;
+				$tongCK = 0;
+				$tongChietKhau = 0;
+				if ($model == null) {
+				?>
+					<tr>
+						<td colspan="10" style="text-align:center">Không có</td>
+					</tr>
+					<?php
+				} else {
+					foreach ($model as $indexCt => $item) {
+						if ($item->hinh_thuc_thanh_toan == 'TM')
+							$tongTM += $item->so_tien;
+						if ($item->hinh_thuc_thanh_toan == 'CK')
+							$tongCK += $item->so_tien;
+						$tongChietKhau += (float)($item->chiet_khau ?? 0);
+					?>
+						<tr style="<?= $item->so_tien < 0 ? 'color:red' : '' ?>">
+							<td style="text-align:center"><?= ($indexCt + 1) ?></td>
+							<td style="text-align:center"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
+							<td style="text-align:center"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
+							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? $item->lichThue->giaoVien->ho_ten : '' ?></td>
+							<td style="text-align:left"><?= $item->lichThue->khachHang ? $item->lichThue->khachHang->ho_ten : '' ?></td>
+							<td style="text-align:left"><?= $item->lichThue->khachHang ? $item->lichThue->khachHang->so_dien_thoai : '' ?></td>
+							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM' ? number_format($item->so_tien) : '' ?></td>
+							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK' ? number_format($item->so_tien) : '' ?></td>
+							<td style="text-align:right"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
+							<td style="text-align:left"><?= $item->ghi_chu ?></td>
+						</tr>
+				<?php }
+				} ?>
+				<tr style="font-weight: bold">
+					<td colspan="6" align="right">TỔNG CỘNG</td>
+					<td align="right"><?= number_format($tongTM) ?></td>
+					<td align="right"><?= number_format($tongCK) ?></td>
+					<td align="right"><?= number_format($tongChietKhau) ?></td>
+					<td></td>
+				</tr>
+			</tbody>
+		</table>
+
+		<table id="table-ky-ten" style="width: 100%; margin-top:5px;">
+			<tr>
+				<td>KẾ TOÁN</td>
+				<td></td>
+				<td>NGƯỜI NỘP</td>
+			</tr>
+			<tr>
+				<td><span class="text-13">(Ký, Họ tên)</span></td>
+				<td></td>
+				<td><span class="text-13">(Ký, Họ tên)</span></td>
+			</tr>
+			<tr>
+				<td></td>
+				<td></td>
+				<td style="padding-top:40px;font-size:13pt"><?= $byuser ? User::findOne($byuser)->ho_ten : '' ?></td>
+			</tr>
+		</table>
+
+	</div>
+	/
 </div>

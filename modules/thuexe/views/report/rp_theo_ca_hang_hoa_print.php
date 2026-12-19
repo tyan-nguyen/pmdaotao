@@ -62,44 +62,52 @@ use app\modules\khoahoc\models\KhoaHoc;
         <table class="table-content" style="width: 100%; margin-top:5px;">
         	<thead>
         		<tr>
-        			<th width="20">STT</th>
-        			<th width="60">Mã số xe</th>
-        			<th width="120">Biển số xe</th>
-        			<th width="70">Chiết khấu</th>
-        			<th width="70">Tổng tiền</th>       			
-        		</tr> 
+        			<th width="20" rowspan="2">STT</th>
+        			<th width="60" rowspan="2">Mã số xe</th>
+        			<th width="120" rowspan="2">Biển số xe</th>
+        			<th width="70" rowspan="2">Chiết khấu</th>
+        			<th width="140" colspan="2">Số tiền</th>
+        		</tr>
+        		<tr>
+        			<th width="70">Tiền mặt</th>
+        			<th width="70">Chuyển khoản</th>
+        		</tr>
         		  
         	</thead> 
         	<tbody>
         
         	<?php 
-        	$tongTien = 0;
-        	$tongCK =0;
+        	$tongTM = 0;
+        	$tongCK = 0;
+        	$tongCKhau = 0;
         	if($model==null){
         	?>
         	<tr>
-            	<td colspan="7" style="text-align:center">Không có</td>
+            	<td colspan="6" style="text-align:center">Không có</td>
             </tr>
         	<?php 
         	} else {
         	    foreach ($model as $indexCt => $item){
-        	        $tongTien += $item->tongTienNop;
-        	        $tongCK += $item->tongChietKhau; 
+        	        $tongTM += (float)$item->tongTienMat;
+        	        $tongCK += (float)$item->tongChuyenKhoan;
+        	        $tongCKhau += (float)$item->tongChietKhau;
             ?>
             <tr>
             	<td style="text-align:center"><?= ($indexCt+1) ?></td>
-            	<td style="text-align:center"><?= $item->lichThue->xe->ma_so ?></td>
-            	<td style="text-align:center"><?= $item->lichThue->xe->bien_so_xe ?></td>
-				<td style="text-align:right"><?= number_format($item->tongChietKhau) ?></td>
-            	<td style="text-align:right"><?= number_format($item->tongTienNop) ?></td>
+            	<td style="text-align:center"><?= ($item->lichThue && $item->lichThue->xe) ? $item->lichThue->xe->ma_so : '' ?></td>
+            	<td style="text-align:center"><?= ($item->lichThue && $item->lichThue->xe) ? $item->lichThue->xe->bien_so_xe : '' ?></td>
+				<td style="text-align:right"><?= number_format((float)$item->tongChietKhau) ?></td>
+            	<td style="text-align:right"><?= number_format((float)$item->tongTienMat) ?></td>
+            	<td style="text-align:right"><?= number_format((float)$item->tongChuyenKhoan) ?></td>
             	
 
             </tr>
             <?php }} ?>	
             <tr style="font-weight: bold">
             	<td colspan="3" align="right">TỔNG CỘNG</td>
+            	<td align="right"><?= number_format($tongCKhau) ?></td>
+            	<td align="right"><?= number_format($tongTM) ?></td>
             	<td align="right"><?= number_format($tongCK) ?></td>
-            	<td align="right"><?= number_format($tongTien) ?></td>
             </tr>
             </tbody>
         </table>

@@ -84,6 +84,8 @@ class ReportController extends Controller
             't.*', 
             'SUM(t.so_tien) AS tongTienNop',
             'SUM(t.chiet_khau) AS tongChietKhau',
+            new Expression("SUM(CASE WHEN t.hinh_thuc_thanh_toan = 'TM' THEN t.so_tien ELSE 0 END) AS tongTienMat"),
+            new Expression("SUM(CASE WHEN t.hinh_thuc_thanh_toan = 'CK' THEN t.so_tien ELSE 0 END) AS tongChuyenKhoan"),
             //'SUM(t.chiet_khau) as tongChietKhauSanPham'
         ]);
         $query->innerJoinWith(['lichThue as lt']);
