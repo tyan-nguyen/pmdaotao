@@ -77,9 +77,15 @@ class LichThueSearch extends LichThue
             ['like', 'ghi_chu', $cusomSearch]] );
  
 		} else {
-		    if($this->ngay_bat_dau){
-		        $this->ngay_bat_dau = CustomFunc::convertDMYToYMD($this->ngay_bat_dau);
-		        $query->where("DATE(thoi_gian_bat_dau) = '" . $this->ngay_bat_dau."'");
+		    if (!empty($this->ngay_bat_dau)) {
+		        $rawNgayBd = trim($this->ngay_bat_dau);
+		        $ngayBdYmd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawNgayBd)
+		            ? $rawNgayBd
+		            : CustomFunc::convertDMYToYMD($rawNgayBd);
+		        if (!empty($ngayBdYmd)) {
+		            $query->andFilterWhere(['>=', 'thoi_gian_bat_dau', $ngayBdYmd . ' 00:00:00'])
+		                ->andFilterWhere(['<=', 'thoi_gian_bat_dau', $ngayBdYmd . ' 23:59:59']);
+		        }
 		    }
 		    
         	$query->andFilterWhere([
@@ -96,9 +102,10 @@ class LichThueSearch extends LichThue
         ]);
 
         if (!empty($this->thoi_gian_tao)) {
-            $ngayTaoYmd = strpos($this->thoi_gian_tao, '/') !== false
-                ? CustomFunc::convertDMYToYMD($this->thoi_gian_tao)
-                : $this->thoi_gian_tao;
+            $rawNgayTao = trim($this->thoi_gian_tao);
+            $ngayTaoYmd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawNgayTao)
+                ? $rawNgayTao
+                : CustomFunc::convertDMYToYMD($rawNgayTao);
             if (!empty($ngayTaoYmd)) {
                 $query->andFilterWhere(['>=', 'thoi_gian_tao', $ngayTaoYmd . ' 00:00:00'])
                     ->andFilterWhere(['<=', 'thoi_gian_tao', $ngayTaoYmd . ' 23:59:59']);
@@ -166,9 +173,15 @@ class LichThueSearch extends LichThue
                 ['like', 'ghi_chu', $cusomSearch]] );
             
         } else {
-            if($this->ngay_bat_dau){
-                $this->ngay_bat_dau = CustomFunc::convertDMYToYMD($this->ngay_bat_dau);
-                $query->where("DATE(thoi_gian_bat_dau) = '" . $this->ngay_bat_dau."'");
+            if (!empty($this->ngay_bat_dau)) {
+                $rawNgayBd = trim($this->ngay_bat_dau);
+                $ngayBdYmd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawNgayBd)
+                    ? $rawNgayBd
+                    : CustomFunc::convertDMYToYMD($rawNgayBd);
+                if (!empty($ngayBdYmd)) {
+                    $query->andFilterWhere(['>=', 'thoi_gian_bat_dau', $ngayBdYmd . ' 00:00:00'])
+                        ->andFilterWhere(['<=', 'thoi_gian_bat_dau', $ngayBdYmd . ' 23:59:59']);
+                }
             }
             
             $query->andFilterWhere([
@@ -184,9 +197,10 @@ class LichThueSearch extends LichThue
             ]);
 
             if (!empty($this->thoi_gian_tao)) {
-                $ngayTaoYmd = strpos($this->thoi_gian_tao, '/') !== false
-                    ? CustomFunc::convertDMYToYMD($this->thoi_gian_tao)
-                    : $this->thoi_gian_tao;
+                $rawNgayTao = trim($this->thoi_gian_tao);
+                $ngayTaoYmd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawNgayTao)
+                    ? $rawNgayTao
+                    : CustomFunc::convertDMYToYMD($rawNgayTao);
                 if (!empty($ngayTaoYmd)) {
                     $query->andFilterWhere(['>=', 'thoi_gian_tao', $ngayTaoYmd . ' 00:00:00'])
                         ->andFilterWhere(['<=', 'thoi_gian_tao', $ngayTaoYmd . ' 23:59:59']);
