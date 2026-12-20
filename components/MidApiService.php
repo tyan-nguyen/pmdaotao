@@ -284,20 +284,23 @@ class MidApiService extends Component
             }
             if ($prev !== null) {
                 $dt = (int)$curr['time'] - (int)$prev['time'];
-                // Chỉ cộng dồn khoảng thời gian hợp lệ (<= 300s giữa 2 bản tin GPS liên tiếp để tránh tính khoảng mất tín hiệu dài)
-                if ($dt > 0 && $dt <= 300) {
-                    if ((int)($prev['acc'] ?? 0) === 1 && (int)($curr['acc'] ?? 0) === 1) {
-                        $accSeconds += $dt;
-                    }
-                    if ((float)($prev['speed'] ?? 0) > 0 || (float)($curr['speed'] ?? 0) > 0) {
-                        $movingSeconds += $dt;
-                    }
-                }
+                $deltaMeters = 0.0;
                 if (isset($curr['total_distance'], $prev['total_distance'])) {
                     $hasTotalDistance = true;
                     $delta = (float)$curr['total_distance'] - (float)$prev['total_distance'];
                     if ($delta > 0 && $delta < 500000) {
+                        $deltaMeters = $delta;
                         $distMeters += $delta;
+                    }
+                }
+
+                // API playback của MID nén điểm khá thưa (có thể cách nhau >5 phút tới vài giờ trong sân tập).
+                // Chỉ tính khi điểm trước đang bật máy (acc=1), cho đến khi gặp điểm tiếp theo (kể cả điểm báo tắt acc=0),
+                // giới hạn 21600s (6 giờ) để tránh cộng dồn nếu mất bản tin tắt máy qua đêm.
+                if ($dt > 0 && $dt <= 21600 && (int)($prev['acc'] ?? 0) === 1) {
+                    $accSeconds += $dt;
+                    if ((float)($prev['speed'] ?? 0) > 0 || (float)($curr['speed'] ?? 0) > 0 || $deltaMeters >= 50) {
+                        $movingSeconds += $dt;
                     }
                 }
             }
