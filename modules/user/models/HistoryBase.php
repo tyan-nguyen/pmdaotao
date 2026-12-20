@@ -16,6 +16,7 @@ use app\modules\thuexe\models\PhieuThu;
 use app\modules\thuexe\models\Xe;
 use app\modules\user\models\User;
 use Yii;
+use yii\helpers\Html;
 
 class HistoryBase extends \app\models\UserHistory
 {
@@ -119,7 +120,12 @@ class HistoryBase extends \app\models\UserHistory
                         } else if ($key == 'id_xe') {
                             $xeold = Xe::findOne($value);
                             $xenew = Xe::findOne($mod->$key);
-                            $noiDung .= '<p>Thay đổi ' . $mod->getAttributeLabel($key) . ' "' . $xeold->tenXeShort . '" thành "' . $xenew->tenXeShort . '"</p>';
+                            $oldName = $xeold ? Html::encode($xeold->tenXeShort) : ('#' . Html::encode((string)$value));
+                            $newName = $xenew ? Html::encode($xenew->tenXeShort) : ('#' . Html::encode((string)$mod->$key));
+                            $noiDung .= '<p>Thay đổi ' . $mod->getAttributeLabel($key) . ' "' . $oldName . '" thành "' . $newName . '"</p>';
+                            if (property_exists($mod, 'ly_do_doi_xe') && trim((string)$mod->ly_do_doi_xe) !== '') {
+                                $noiDung .= '<p>Lý do đổi xe: ' . Html::encode(trim((string)$mod->ly_do_doi_xe)) . '</p>';
+                            }
                         } else {
                             $noiDung .= '<p>Thay đổi ' . $mod->getAttributeLabel($key) . ' "' . $value . '" thành "' . $mod->$key . '"</p>';
                         }

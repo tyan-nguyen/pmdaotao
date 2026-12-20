@@ -1,7 +1,17 @@
 <?php
 
+use yii\helpers\Html;
 use app\modules\user\models\User;
 use app\custom\CustomFunc;
+use app\modules\hocvien\models\DangKyHv;
+
+$isPrint = !isset($mode) || $mode !== 'preview';
+$resolvedByUserLabel = isset($byUserLabel) ? $byUserLabel : (
+    $byuser > 0 ? (User::findOne($byuser) ? User::findOne($byuser)->getHoTen() : '') : (
+        $byreceivemoney ? (DangKyHv::getDmNoiDangKyShort()[$byreceivemoney] ?? '') : 'Tất cả'
+    )
+);
+$resolvedSignName = isset($byUserSignName) ? $byUserSignName : ($byuser ? (User::findOne($byuser) ? User::findOne($byuser)->ho_ten : '') : '');
 ?>
 
 <link href="/css/print-display.css" rel="stylesheet">
@@ -34,18 +44,7 @@ use app\custom\CustomFunc;
 				<td>
 					<span class="phieu-h1">BÁO CÁO TIẾP NHẬN HỒ SƠ</span>
 					<br /><span>Thời gian từ <?= CustomFunc::convertYMDHISToDMYHI($start) ?> đến <?= CustomFunc::convertYMDHISToDMYHI($end) ?></span>
-					<!-- <br /><span>Nhân viên nhận hồ sơ: <?= $byuser > 0 ? User::findOne($byuser)->getHoTen() : 'Tất cả' ?></span> -->
-					<br /><span>Nhân viên nhận hồ sơ:
-						<?php
-						if ($byuser > 0) {
-							echo User::findOne($byuser)->getHoTen();
-						} else if ($byreceivemoney) {
-							echo isset(DangKyHv::getDmNoiDangKyShort()[$byreceivemoney]) ? DangKyHv::getDmNoiDangKyShort()[$byreceivemoney] : '';
-						} else {
-							echo 'Tất cả';
-						}
-						?>
-					</span>
+					<br /><span>Nhân viên nhận hồ sơ: <?= Html::encode($resolvedByUserLabel) ?></span>
 				</td>
 
 			</tr>
@@ -93,13 +92,13 @@ use app\custom\CustomFunc;
 							<td style="text-align:center"><?= $item->ma_so_phieu == null ? '' : CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
 							<td style="text-align:left"><?= $item->hocVien ? $item->hocVien->ho_ten : '' ?></td>
 							<td style="text-align:left"><?= $item->hocVien ? $item->hocVien->so_cccd : '' ?></td>
-							<td style="text-align:left"><?= $item->hocVien ? $item->hocVien->hang->ten_hang : '' ?></td>
+							<td style="text-align:left"><?= ($item->hocVien && $item->hocVien->hang) ? $item->hocVien->hang->ten_hang : '' ?></td>
 							<td style="text-align:center"><?= $item->loaiNop ?></td>
 							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM' ? number_format($item->so_tien_nop) : '' ?></td>
 							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK' ? number_format($item->so_tien_nop) : '' ?></td>
 							<td style="text-align:right"><?= number_format($item->chiet_khau) ?></td>
 							<td style="text-align:right"><?= number_format($item->so_tien_con_lai) ?></td>
-							<td style="text-align:center"><?= User::findOne($item->nguoi_tao)->ho_ten ?></td>
+							<td style="text-align:center"><?= $item->nguoiTao ? $item->nguoiTao->ho_ten : '' ?></td>
 						</tr>
 				<?php }
 				} ?>
@@ -127,7 +126,7 @@ use app\custom\CustomFunc;
 			<tr>
 				<td></td>
 				<td></td>
-				<td style="padding-top:40px;font-size:13pt"><?= $byuser ? User::findOne($byuser)->ho_ten : '' ?></td>
+				<td style="padding-top:40px;font-size:13pt"><?= Html::encode($resolvedSignName) ?></td>
 			</tr>
 		</table>
 

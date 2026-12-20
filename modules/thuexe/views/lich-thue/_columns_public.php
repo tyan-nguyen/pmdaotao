@@ -11,64 +11,59 @@ return [
         'class' => 'kartik\grid\CheckboxColumn',
         'width' => '20px',
     ], */
-    /*[
+    [
         'class' => 'kartik\grid\ActionColumn',
-        'header'=>'',
-        'template' => '{chiTiet} {delete}',
+        'header' => '',
+        'visible' => User::canRoute('/thuexe/lich-thue/doi-xe') || User::canRoute('/thuexe/lich-thue/history'),
+        'contentOptions' => ['class' => 'no-strike'],
+        'template' => '{doiXe} {history}',
         'dropdown' => true,
         'dropdownOptions' => ['class' => 'float-right'],
-        'dropdownButton'=>[
-            'label'=>'<i class="fe fe-settings floating"></i>',
-            'class'=>'btn dropdown-toggle p-0'
+        'dropdownButton' => [
+            'label' => '<i class="fe fe-settings floating"></i>',
+            'class' => 'btn dropdown-toggle p-0'
         ],
-        'vAlign'=>'middle',
+        'vAlign' => 'middle',
         'width' => '20px',
-        'urlCreator' => function($action, $model, $key, $index) {
-            if ($action === 'chiTiet') {
-                return Url::to(['update', 'id' => $key]);
+        'urlCreator' => function ($action, $model, $key, $index) {
+            if ($action === 'doiXe') {
+                return Url::to(['doi-xe', 'id' => $key]);
+            } elseif ($action === 'history') {
+                return Url::to(['history', 'id' => $key]);
             }
-        	return Url::to([$action,'id'=>$key]);
+            return Url::to([$action, 'id' => $key]);
         },
         'buttons' => [
-            'chiTiet' => function ($url, $model, $key) {
-            return Html::a('<i class="fa fa-folder-open"></i> Chi tiết', $url, [
-                'title' => 'Xem chi tiết',
-                'role' => 'modal-remote',
-                'class' => 'btn ripple btn-warning dropdown-item',
-                'data-bs-placement' => 'top',
-                'data-bs-toggle' => 'tooltip',
-            ]);
+            'doiXe' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-exchange-alt text-warning"></i> Đổi xe', $url, [
+                    'title' => 'Thay đổi xe thuê (cùng loại)',
+                    'role' => 'modal-remote',
+                    'class' => 'btn ripple btn-warning dropdown-item',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
+            },
+            'history' => function ($url, $model, $key) {
+                return Html::a('<i class="fa fa-history"></i> Lịch sử', $url, [
+                    'title' => 'Xem lịch sử',
+                    'role' => 'modal-remote',
+                    'class' => 'btn ripple btn-info dropdown-item',
+                    'data-bs-placement' => 'top',
+                    'data-bs-toggle' => 'tooltip',
+                ]);
             },
         ],
         'visibleButtons' => [
-            'view' => function ($model, $key, $index) {
-                return Yii::$app->params['showView'];
+            'doiXe' => function ($model, $key, $index) {
+                return User::canRoute('/thuexe/lich-thue/doi-xe')
+                    && in_array($model->trang_thai, LichThue::getTrangThaiHieuLuc(), true);
             },
-            'delete' => function ($model, $key, $index) {
+            'history' => function ($model, $key, $index) {
                 $user = User::getCurrentUser();
-                // Only show delete button if user is admin
-                return $user->superadmin;
+                return ($user && $user->superadmin) || User::canRoute('/thuexe/lich-thue/history');
             },
         ],
-        'viewOptions'=>['role'=>'modal-remote','title'=>'View','title'=>'Xem',
-               'class'=>'btn ripple btn-primary btn-sm',
-              'data-bs-placement'=>'top',
-              'data-bs-toggle'=>'tooltip-primary'],
-        'updateOptions'=>['role'=>'modal-remote','title'=>'Sửa', 
-            'class'=>'btn ripple btn-info btn-sm',
-            'data-bs-placement'=>'top',
-            'data-bs-toggle'=>'tooltip-info'],
-        'deleteOptions'=>['role'=>'modal-remote','title'=>'Xóa', 
-                      'data-confirm'=>false, 'data-method'=>false,// for overide yii data api
-                      'data-request-method'=>'post',
-                      'data-toggle'=>'tooltip',
-                      'data-confirm-title'=>'Xác nhận xóa dữ liệu?',
-                      'data-confirm-message'=>'Bạn có chắc chắn thực hiện hành động này?',
-                       'class'=>'btn ripple btn-secondary btn-sm',
-                       'data-bs-placement'=>'top',
-                       'data-bs-toggle'=>'tooltip-secondary'], 
-
-    ],*/
+    ],
     [
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',

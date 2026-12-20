@@ -50,6 +50,7 @@ class LichThueBase extends PtxLichThue
     public $idKhachNgoai;//for search
     public $idGiaoVien;//for search
     public $idGiaoVienNgoai;//for search
+    public $ly_do_doi_xe;//for change vehicle log
     public $tongGio;//use in report
     public $tongTienGio;//use in report
     public $soLuot;//use in report
@@ -251,6 +252,7 @@ class LichThueBase extends PtxLichThue
             ], 'safe'],
             [['so_gio', 'don_gia'], 'number'],
             [['ghi_chu', 'ly_do_huy'], 'string'],
+            [['ly_do_doi_xe'], 'string', 'max' => 500],
             [['loai_giao_vien', 'loai_khach_hang', 'trang_thai', 'hinh_thuc_thanh_toan'], 'string', 'max' => 20],
             ['trang_thai', 'validateQuyenSuaKhiDaHuy', 'skipOnEmpty' => false],
             ['ngay_ket_thuc', 'validateThoiGianKetThuc', 'skipOnEmpty' => false, 'skipOnError' => false],
@@ -436,6 +438,7 @@ class LichThueBase extends PtxLichThue
             'trang_thai' => 'Trạng thái',
             'ghi_chu' => 'Ghi chú',
             'ly_do_huy' => 'Lý do hủy lịch',
+            'ly_do_doi_xe' => 'Lý do đổi xe',
             'hinh_thuc_thanh_toan' => 'Hình thức thanh toán',
             'nguoi_tao' => 'Người tạo',
             'thoi_gian_tao' => 'Thời gian tạo',
@@ -480,7 +483,7 @@ class LichThueBase extends PtxLichThue
         
         $xe = Xe::findOne($this->id_xe);
         if($xe){
-            if($this->don_gia == null){
+            if($this->don_gia === null || $this->don_gia === ''){
                 $this->don_gia = $xe->getGiaXeThue();
             }
         }

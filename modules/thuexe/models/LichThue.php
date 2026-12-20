@@ -62,6 +62,33 @@ class LichThue extends LichThueBase
     }
 
     /**
+     * Lấy danh sách xe cùng loại với xe hiện tại (loại trừ xe hiện tại), ưu tiên xe sát hạch.
+     *
+     * @param int $idLoaiXe
+     * @param int|null $excludeXeId
+     * @param string|null $phanLoai
+     * @return array
+     */
+    public static function getDsXeCamUngCungLoai($idLoaiXe, $excludeXeId = null, $phanLoai = null)
+    {
+        $query = Xe::find()
+            ->where(['id_loai_xe' => (int)$idLoaiXe])
+            ->orderBy(['stt' => SORT_ASC, 'id' => SORT_ASC]);
+
+        if ($phanLoai === Xe::PHANLOAI_SATHACH) {
+            $query->andWhere(['phan_loai' => Xe::PHANLOAI_SATHACH]);
+        }
+        if (!empty($excludeXeId)) {
+            $query->andWhere(['!=', 'id', (int)$excludeXeId]);
+        }
+
+        $dsXe = $query->all();
+        return ArrayHelper::map($dsXe, 'id', function ($model) {
+            return '+ ' . $model->tenXeLong;
+        });
+    }
+
+    /**
      * get danh muc loai xe cam ung
      * su dung trong lich thu xe cam ung
      */

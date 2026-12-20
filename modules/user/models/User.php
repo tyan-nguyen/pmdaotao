@@ -6,6 +6,7 @@ use Yii;
 use yii\helpers\ArrayHelper;
 use app\modules\hocvien\models\HocVien;
 use yii\db\Expression;
+use yii\db\Query;
 use app\modules\giaovien\models\GiaoVien;
 
 class User extends UserBase
@@ -164,35 +165,70 @@ class User extends UserBase
     }
 
     /**
+     * Tính tổng nợ còn lại bằng truy vấn SQL tổng hợp, giữ nguyên logic theo từng học viên.
+     *
+     * @param int|null $nhanvienid
+     * @param string|null $endtime Y-m-d H:i:s
+     * @return float
+     */
+    protected static function calculateNoConLai($nhanvienid = null, $endtime = null)
+    {
+        $hasEndTime = ($endtime !== null && $endtime !== '');
+        $where = ['and', ['hv.da_nop_du' => 0]];
+        if ($nhanvienid !== null) {
+            $where[] = ['hv.nguoi_tao' => $nhanvienid];
+        }
+        if (!$hasEndTime) {
+            $where[] = ['hv.huy_ho_so' => 0];
+        } else {
+            $where[] = ['<=', 'hv.thoi_gian_tao', $endtime];
+            $where[] = [
+                'or',
+                ['hv.huy_ho_so' => 0],
+                ['and', ['hv.huy_ho_so' => 1], ['>', 'hv.thoi_gian_huy_ho_so', $endtime]],
+            ];
+        }
+
+        $tongHocPhi = (float)(new Query())
+            ->from('hv_hoc_vien hv')
+            ->leftJoin('hv_hoc_phi hp', 'hp.id = hv.id_hoc_phi')
+            ->where($where)
+            ->sum('COALESCE(hp.hoc_phi, 0)');
+
+        $thayDoiQuery = (new Query())
+            ->from('hv_hoc_vien_thay_doi_hoc_phi tdh')
+            ->innerJoin('hv_hoc_vien hv', 'hv.id = tdh.id_hoc_vien')
+            ->where($where);
+        if ($hasEndTime) {
+            $thayDoiQuery->andWhere(['<=', 'tdh.thoi_gian_thay_doi', $endtime]);
+        }
+        $tongThayDoi = (float)$thayDoiQuery->sum('COALESCE(tdh.so_tien, 0)');
+
+        $nopQuery = (new Query())
+            ->select([
+                'tong_nop' => 'COALESCE(SUM(nhp.so_tien_nop), 0)',
+                'tong_ck' => 'COALESCE(SUM(nhp.chiet_khau), 0)',
+            ])
+            ->from('hv_nop_hoc_phi nhp')
+            ->innerJoin('hv_hoc_vien hv', 'hv.id = nhp.id_hoc_vien')
+            ->where($where);
+        if ($hasEndTime) {
+            $nopQuery->andWhere(['<=', 'nhp.thoi_gian_tao', $endtime]);
+        }
+        $nopRow = $nopQuery->one();
+
+        $tongDaNop = (float)($nopRow['tong_nop'] ?? 0) + (float)($nopRow['tong_ck'] ?? 0);
+        return $tongHocPhi + $tongThayDoi - $tongDaNop;
+    }
+
+    /**
      * get list nợ của nhân viên tiếp nhận hồ sơ (tất cả thời gian hoặc đến mốc thời gian)
      * $nhanvienid: kieu int, id cua user tiep nhan ho so
      * $endtime: Y-m-d H:i:s
      */
     public static function getNoConLaiCuaNhanVien($nhanvienid, $endtime = NULL)
     {
-        if ($endtime == NULL) {
-            $listHvPhuTrach = HocVien::find()
-                ->where(['nguoi_tao' => $nhanvienid])
-                ->andWhere("huy_ho_so = 0")
-                ->andWhere("da_nop_du = 0")
-                ->all();
-        } else {
-            $listHvPhuTrach = HocVien::find()
-                ->where(['nguoi_tao' => $nhanvienid])
-                /* ->andFilterWhere(['<=', 'thoi_gian_tao', new Expression("STR_TO_DATE('".$endtime."','%Y-%m-%d %H:%i:%s')")]) */
-                //->andFilterWhere(['<=', 'thoi_gian_tao', $endtime])
-                ->andWhere("thoi_gian_tao <= '" . $endtime . "'")
-                ->andWhere("da_nop_du = 0")
-                ->andWhere("huy_ho_so = 0 OR (huy_ho_so = 1 AND thoi_gian_huy_ho_so > '" . $endtime . "')")
-                ->all();
-        }
-        ///////////////////////
-        //$listHvPhuTrach = HocVien::find()->where(['nguoi_tao'=>$nhanvienid])->all();
-        $tongConNo = 0;
-        foreach ($listHvPhuTrach as $indexHvPhuTrach => $hv) {
-            $tongConNo += $hv->getTienChuaThanhToanByEndTime($endtime);
-        }
-        return $tongConNo;
+        return self::calculateNoConLai($nhanvienid, $endtime);
     }
 
     /**
@@ -200,27 +236,7 @@ class User extends UserBase
      */
     public static function getNoConLaiCuaTatCaHocVien($endtime = NULL)
     {
-        if ($endtime == NULL) {
-            $listHvPhuTrach = HocVien::find()
-                ->andWhere("huy_ho_so = 0")
-                ->andWhere("da_nop_du = 0")
-                ->all();
-        } else {
-            $listHvPhuTrach = HocVien::find()
-                /* ->andFilterWhere(['<=', 'thoi_gian_tao', new Expression("STR_TO_DATE('".$endtime."','%Y-%m-%d %H:%i:%s')")]) */
-                /*->andFilterWhere(['<=', 'thoi_gian_tao', $endtime])*/
-                ->where("thoi_gian_tao <= '" . $endtime . "'")
-                ->andWhere("da_nop_du = 0")
-                ->andWhere("huy_ho_so = 0 OR (huy_ho_so = 1 AND thoi_gian_huy_ho_so > '" . $endtime . "')")
-                ->all();
-        }
-        //////////////////////////
-        //$listHvPhuTrach = HocVien::find()->all();
-        $tongConNo = 0;
-        foreach ($listHvPhuTrach as $indexHvPhuTrach => $hv) {
-            $tongConNo += $hv->getTienChuaThanhToanByEndTime($endtime);
-        }
-        return $tongConNo;
+        return self::calculateNoConLai(null, $endtime);
     }
 
     /**
@@ -231,29 +247,7 @@ class User extends UserBase
      */
     public static function getNoConLaiCuaNhanVien2($nhanvienid, $endtime = NULL)
     {
-        if ($endtime == NULL) {
-            $listHvPhuTrach = HocVien::find()
-                ->where(['nguoi_tao' => $nhanvienid])
-                ->andWhere("huy_ho_so = 0")
-                ->andWhere("da_nop_du = 0")
-                ->all();
-        } else {
-            $listHvPhuTrach = HocVien::find()
-                ->where(['nguoi_tao' => $nhanvienid])
-                /* ->andFilterWhere(['<=', 'thoi_gian_tao', new Expression("STR_TO_DATE('".$endtime."','%Y-%m-%d %H:%i:%s')")]) */
-                //->andFilterWhere(['<=', 'thoi_gian_tao', $endtime])
-                ->andWhere("thoi_gian_tao <= '" . $endtime . "'")
-                ->andWhere("da_nop_du = 0")
-                ->andWhere("huy_ho_so = 0 OR (huy_ho_so = 1 AND thoi_gian_huy_ho_so > '" . $endtime . "')")
-                ->all();
-        }
-        ///////////////////////
-        //$listHvPhuTrach = HocVien::find()->where(['nguoi_tao'=>$nhanvienid])->all();
-        $tongConNo = 0;
-        foreach ($listHvPhuTrach as $indexHvPhuTrach => $hv) {
-            $tongConNo += $hv->getTienChuaThanhToanByEndTime($endtime);
-        }
-        return $tongConNo;
+        return self::calculateNoConLai($nhanvienid, $endtime);
     }
 
     /**
@@ -262,26 +256,6 @@ class User extends UserBase
      */
     public static function getNoConLaiCuaTatCaHocVien2($endtime = NULL)
     {
-        if ($endtime == NULL) {
-            $listHvPhuTrach = HocVien::find()
-                ->andWhere("huy_ho_so = 0")
-                ->andWhere("da_nop_du = 0")
-                ->all();
-        } else {
-            $listHvPhuTrach = HocVien::find()
-                /* ->andFilterWhere(['<=', 'thoi_gian_tao', new Expression("STR_TO_DATE('".$endtime."','%Y-%m-%d %H:%i:%s')")]) */
-                /*->andFilterWhere(['<=', 'thoi_gian_tao', $endtime])*/
-                ->where("thoi_gian_tao <= '" . $endtime . "'")
-                ->andWhere("da_nop_du = 0")
-                ->andWhere("huy_ho_so = 0 OR (huy_ho_so = 1 AND thoi_gian_huy_ho_so > '" . $endtime . "')")
-                ->all();
-        }
-        //////////////////////////
-        //$listHvPhuTrach = HocVien::find()->all();
-        $tongConNo = 0;
-        foreach ($listHvPhuTrach as $indexHvPhuTrach => $hv) {
-            $tongConNo += $hv->getTienChuaThanhToanByEndTime($endtime);
-        }
-        return $tongConNo;
+        return self::calculateNoConLai(null, $endtime);
     }
 }

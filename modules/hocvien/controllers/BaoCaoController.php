@@ -25,6 +25,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use app\modules\user\models\User;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use app\modules\hocvien\services\ReportListService;
 
 /**
  * HocVienController implements the CRUD actions for HvHocVien model.
@@ -67,307 +68,97 @@ class BaoCaoController extends Controller
     }
 
     /**
-     * xuất excel
+     * xuất excel theo mẫu báo cáo đang chọn (1, 2, 3)
      */
-    public function actionXuatDanhSachCaExcel($startdate, $starttime, $enddate, $endtime, $byuser, $typereport, $byaddress, $byreceivemoney)
+    public function actionXuatDanhSachCaExcel($startdate = '', $starttime = '', $enddate = '', $endtime = '', $byuser = 0, $typereport = 3, $byaddress = null, $byreceivemoney = null)
     {
-        if ($byuser == null) {
-            $byuser = 0;
+        $typeReportInt = (int)$typereport;
+        if (!in_array($typeReportInt, [1, 2, 3], true)) {
+            $typeReportInt = 3;
         }
 
-        if ($starttime == null)
-            $starttime = '00:00:00';
-        if ($endtime == null)
-            $endtime = '23:59:59';
-        $start = CustomFunc::convertDMYToYMD($startdate) . ' ' . $starttime;
-        $end = CustomFunc::convertDMYToYMD($enddate) . ' ' . $endtime;;
+        $reportData = ReportListService::buildReportData(
+            $startdate,
+            $starttime,
+            $enddate,
+            $endtime,
+            $byuser,
+            $byaddress,
+            $byreceivemoney,
+            true
+        );
 
-        /*  $query = NopHocPhi::find()->alias('t')->joinWith(['hocVien as hv'])->select(['t.*', 'hv.noi_dang_ky'])
-            ->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $start . "','%Y-%m-%d %H:%i:%s')")])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $end . "','%Y-%m-%d %H:%i:%s')")]);
-        if ($byuser > 0) {
-            $query = $query->andFilterWhere(['t.nguoi_tao' => $byuser]);
-        }
-        if ($byaddress > 0) {
-            $query = $query->andFilterWhere(['hv.noi_dang_ky' => $byaddress]);
-        }
-        $model = $query->all();
-        $modelCount = $query->count();
-        $modelSoTienNop = $query->sum('t.so_tien_nop');
-
-        $queryCK = NopHocPhi::find()->alias('t')->joinWith(['hocVien as hv'])->select(['t.*', 'hv.noi_dang_ky'])
-            ->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $start . "','%Y-%m-%d %H:%i:%s')")])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $end . "','%Y-%m-%d %H:%i:%s')")]);
-        if ($byuser > 0) {
-            $queryCK = $queryCK->andFilterWhere(['t.nguoi_tao' => $byuser]);
-        }
-        if ($byaddress > 0) {
-            $queryCK = $queryCK->andFilterWhere(['hv.noi_dang_ky' => $byaddress]);
-        }
-        $queryCK = $queryCK->andFilterWhere(['t.hinh_thuc_thanh_toan' => 'CK']);
-        $modelSoTienNopCK = $queryCK->sum('t.so_tien_nop');
-
-        $queryTM = NopHocPhi::find()->alias('t')->joinWith(['hocVien as hv'])->select(['t.*', 'hv.noi_dang_ky'])
-            ->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $start . "','%Y-%m-%d %H:%i:%s')")])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $end . "','%Y-%m-%d %H:%i:%s')")]);
-        if ($byuser > 0) {
-            $queryTM = $queryTM->andFilterWhere(['t.nguoi_tao' => $byuser]);
-        }
-        if ($byaddress > 0) {
-            $queryTM = $queryTM->andFilterWhere(['hv.noi_dang_ky' => $byaddress]);
-        }
-        $queryTM = $queryTM->andFilterWhere(['t.hinh_thuc_thanh_toan' => 'TM']);
-
-        $modelSoTienNopTM = $queryTM->sum('t.so_tien_nop');
-
-        $queryChietKhau = NopHocPhi::find()->alias('t')->joinWith(['hocVien as hv'])->select(['t.*', 'hv.noi_dang_ky'])
-            ->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $start . "','%Y-%m-%d %H:%i:%s')")])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $end . "','%Y-%m-%d %H:%i:%s')")]);
-        if ($byuser > 0) {
-            $queryChietKhau = $queryChietKhau->andFilterWhere(['t.nguoi_tao' => $byuser]);
-        }
-        if ($byaddress > 0) {
-            $queryChietKhau = $queryChietKhau->andFilterWhere(['hv.noi_dang_ky' => $byaddress]);
-        }
-        $modelSoTienChietKhau = $queryChietKhau->sum('t.chiet_khau');
-
-        $queryThuHo = NopHocPhi::find()->alias('t')->joinWith(['hocVien as hv'])->select(['t.*', 'hv.noi_dang_ky'])
-            ->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $start . "','%Y-%m-%d %H:%i:%s')")])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('" . $end . "','%Y-%m-%d %H:%i:%s')")]);
-        if ($byuser > 0) {
-            $queryThuHo = $queryThuHo->andFilterWhere(['t.nguoi_tao' => $byuser]);
-        }
-        if ($byaddress > 0) {
-            $queryThuHo = $queryThuHo->andFilterWhere(['hv.noi_dang_ky' => $byaddress]);
-        }
-        $modelSoTienThuHo = $queryThuHo->sum('t.so_tien_thu_ho'); */
-
-        $query = NopHocPhi::find()
-            ->alias('t')
-            ->joinWith(['hocVien hv']);
-
-        // Chỉ join người tạo khi cần lọc nơi thu tiền
-        if ($byreceivemoney !== null && $byreceivemoney !== '') {
-            $query->joinWith(['nguoiTao ngt']);
-        }
-
-        // Nếu $start và $end đã có dạng Y-m-d H:i:s thì không cần STR_TO_DATE
-        $query->andFilterWhere(['>=', 't.thoi_gian_tao', $start])
-            ->andFilterWhere(['<=', 't.thoi_gian_tao', $end]);
-
-        if ((int) $byuser > 0) {
-            $query->andWhere([
-                't.nguoi_tao' => (int) $byuser,
-            ]);
-        }
-
-        if ($byaddress !== null && $byaddress !== '') {
-            $query->andWhere([
-                'hv.noi_dang_ky' => $byaddress,
-            ]);
-        }
-
-        if ($byreceivemoney !== null && $byreceivemoney !== '') {
-            $query->andWhere([
-                'ngt.noi_dang_ky' => $byreceivemoney,
-            ]);
-        }
-
-        // Danh sách dữ liệu
-        $model = (clone $query)
-            ->select(['t.*'])
-            ->all();
-
-        // Tổng số phiếu
-        $modelCount = (clone $query)->count('t.id');
-
-        // Thống kê tất cả trong một truy vấn
-        $thongKe = (clone $query)
-            ->select([
-                'tong_tien_nop' => new Expression(
-                    'COALESCE(SUM(t.so_tien_nop), 0)'
-                ),
-
-                'tong_chuyen_khoan' => new Expression(
-                    "COALESCE(SUM(
-                CASE
-                    WHEN t.hinh_thuc_thanh_toan = 'CK'
-                    THEN t.so_tien_nop
-                    ELSE 0
-                END
-            ), 0)"
-                ),
-
-                'tong_tien_mat' => new Expression(
-                    "COALESCE(SUM(
-                CASE
-                    WHEN t.hinh_thuc_thanh_toan = 'TM'
-                    THEN t.so_tien_nop
-                    ELSE 0
-                END
-            ), 0)"
-                ),
-
-                'tong_chiet_khau' => new Expression(
-                    'COALESCE(SUM(t.chiet_khau), 0)'
-                ),
-
-                'tong_thu_ho' => new Expression(
-                    'COALESCE(SUM(t.so_tien_thu_ho), 0)'
-                ),
-            ])
-            ->asArray()
-            ->one();
-
-        $modelSoTienNop = $thongKe['tong_tien_nop'];
-        $modelSoTienNopCK = $thongKe['tong_chuyen_khoan'];
-        $modelSoTienNopTM = $thongKe['tong_tien_mat'];
-        $modelSoTienChietKhau = $thongKe['tong_chiet_khau'];
-        $modelSoTienThuHo = $thongKe['tong_thu_ho'];
-
+        $model = $reportData['model'];
+        $start = $reportData['start'];
+        $end = $reportData['end'];
+        $modelSoTienThuHo = $reportData['modelSoTienThuHo'];
+        $historyByHv = $reportData['historyByHv'];
 
         // Load file Excel mẫu
         $template = \Yii::getAlias('@app/templates/bb_theo_ca.xlsx');
         $spreadsheet = IOFactory::load($template);
         $sheet = $spreadsheet->getActiveSheet();
-        $thoiGianLabel = 'Thời gian từ ' . CustomFunc::convertYMDHISToDMYHI($start) . ' đến ' . CustomFunc::convertYMDHISToDMYHI($end);
-        //$thoiGianLabel .= ' - Nhân viên nhận hồ sơ: ' . ($byuser>0 ? User::findOne($byuser)->getHoTen() : 'Tất cả');
-        if ($byuser > 0) {
-            $thoiGianLabel .= ' - Nhân viên nhận hồ sơ: ' . User::findOne($byuser)->getHoTen();
-        } else if ($byreceivemoney) {
-            $thoiGianLabel .= ' - Nhân viên nhận hồ sơ: ' . (isset(DangKyHv::getDmNoiDangKyShort()[$byreceivemoney]) ? DangKyHv::getDmNoiDangKyShort()[$byreceivemoney] : '');
-        } else {
-            $thoiGianLabel .= ' - Nhân viên nhận hồ sơ: Tất cả';
-        }
-        $nhanVienBaoCaoLabel = 'Nhân viên lập báo cáo: ' . User::getCurrentUser()->getHoTen();
-        //ghi dòng tổng nợ còn lại
-        $tongNoLabel = 'TỔNG NỢ CÒN LẠI (tính đến ' . CustomFunc::convertYMDHISToDMYHI($end) . '): ';
-        $tongNoLabel .= ($byuser && User::findOne($byuser) != null) ? number_format(User::getNoConLaiCuaNhanVien($byuser, $end)) : number_format(User::getNoConLaiCuaTatCaHocVien($end));
+
+        $thoiGianLabel = 'Thời gian từ ' . CustomFunc::convertYMDHISToDMYHI($start) . ' đến ' . CustomFunc::convertYMDHISToDMYHI($end)
+            . ' - Nhân viên nhận hồ sơ: ' . $reportData['byUserLabel'];
+        $currentUser = User::getCurrentUser();
+        $nhanVienBaoCaoLabel = 'Nhân viên lập báo cáo: ' . ($currentUser ? $currentUser->getHoTen() : '');
+        $tongNoLabel = 'TỔNG NỢ CÒN LẠI (tính đến ' . CustomFunc::convertYMDHISToDMYHI($end) . '): ' . number_format($reportData['tongNoConLai']);
 
         $sheet->setCellValue('A2', $thoiGianLabel);
         $sheet->setCellValue('A3', $nhanVienBaoCaoLabel);
         $sheet->setCellValue('A4', $tongNoLabel);
 
-        // Ví dụ: ghi dữ liệu từ dòng 7
-        $row = 7;
+        // Điều chỉnh tiêu đề cột F..L khi xuất theo Mẫu 1 hoặc Mẫu 2 (không có cột Khóa học, thêm cột Diễn giải)
+        if ($typeReportInt === 1 || $typeReportInt === 2) {
+            foreach (['F5:F6', 'G5:I5', 'J5:L5'] as $mergedRange) {
+                if (isset($sheet->getMergeCells()[$mergedRange])) {
+                    $sheet->unmergeCells($mergedRange);
+                }
+            }
+            $sheet->duplicateStyle($sheet->getStyle('G5'), 'F5:K5');
+            $sheet->duplicateStyle($sheet->getStyle('G6'), 'F6:K6');
+            $sheet->duplicateStyle($sheet->getStyle('F5'), 'L5:L6');
+
+            $sheet->mergeCells('F5:H5');
+            $sheet->mergeCells('I5:K5');
+            $sheet->mergeCells('L5:L6');
+
+            $sheet->setCellValue('F5', 'Thanh toán Lần 1');
+            $sheet->setCellValue('I5', 'Thanh toán Lần 2');
+            $sheet->setCellValue('L5', 'Diễn giải');
+            $sheet->setCellValue('F6', 'TM');
+            $sheet->setCellValue('G6', 'TTTK');
+            $sheet->setCellValue('H6', 'CK (Giảm)');
+            $sheet->setCellValue('I6', 'TM');
+            $sheet->setCellValue('J6', 'TTTK');
+            $sheet->setCellValue('K6', 'CK (Giảm)');
+            $sheet->setCellValue('L6', null);
+        }
+
         $data = [];
-        //set data
         foreach ($model as $indexCt => $item) {
-            $dataChild = array();
+            $itemHis = ReportListService::getPriorHistory($historyByHv, (int)$item->id_hoc_vien, (int)$item->id);
+            $numHis = count($itemHis);
 
-            $numHis = NopHocPhi::find()->where(['id_hoc_vien' => $item->id_hoc_vien])
-                ->andWhere('id < ' . $item->id)->orderBy(['id' => SORT_ASC])->count();
-            $itemHis = NopHocPhi::find()->where(['id_hoc_vien' => $item->id_hoc_vien])
-                ->andWhere('id < ' . $item->id)->orderBy(['id' => SORT_ASC])->all();
-
+            $dataChild = [];
             $dataChild[] = $indexCt + 1;
             $dataChild[] = $item->ma_so_phieu == null ? '' : CustomFunc::fillNumber($item->ma_so_phieu);
             $dataChild[] = $item->hocVien ? $item->hocVien->ho_ten : '';
             $dataChild[] = $item->hocVien ? $item->hocVien->so_cccd : '';
-            $dataChild[] = $item->hocVien ? $item->hocVien->hang->ten_hang : '';
-            $dataChild[] = $item->hocVien->khoaHoc ? $item->hocVien->khoaHoc->ten_khoa_hoc : '';
-            if ($numHis == 0) {
-                $dataChild[] = '';
-                $dataChild[] = '';
-                $dataChild[] = '';
-                $dataChild[] = '';
-                $dataChild[] = '';
-                $dataChild[] = '';
-            } else {
-                if ($numHis == 1) {
-                    foreach ($itemHis as $indexHis => $iHis) {
+            $dataChild[] = ($item->hocVien && $item->hocVien->hang) ? $item->hocVien->hang->ten_hang : '';
 
-                        if ($iHis->hinh_thuc_thanh_toan == 'TM') {
-                            $dataChild[] = $iHis->so_tien_nop;
-                            $dataChild[] = '';
-                        } else if ($iHis->hinh_thuc_thanh_toan == 'CK') {
-                            $dataChild[] = '';
-                            $dataChild[] = $iHis->so_tien_nop;
-                        }
+            if ($typeReportInt === 3) {
+                $dataChild[] = ($item->hocVien && $item->hocVien->khoaHoc) ? $item->hocVien->khoaHoc->ten_khoa_hoc : '';
+            }
 
-                        if ($iHis->chiet_khau > 0) {
-                            $dataChild[] = $iHis->chiet_khau;
-                        } else {
-                            $dataChild[] = '';
-                        }
-                        $dataChild[] = '';
-                        $dataChild[] = '';
-                        $dataChild[] = '';
-                    }
-                } else if ($numHis == 2) {
-                    foreach ($itemHis as $indexHis => $iHis) {
-                        if ($iHis->hinh_thuc_thanh_toan == 'TM') {
-                            $dataChild[] = $iHis->so_tien_nop;
-                            $dataChild[] = '';
-                        } else if ($iHis->hinh_thuc_thanh_toan == 'CK') {
-                            $dataChild[] = '';
-                            $dataChild[] = $iHis->so_tien_nop;
-                        }
+            $historyCells = self::buildExcelHistoryCells($itemHis, $numHis, $typeReportInt === 1);
+            foreach ($historyCells as $cellVal) {
+                $dataChild[] = $cellVal;
+            }
 
-                        if ($iHis->chiet_khau > 0) {
-                            $dataChild[] = $iHis->chiet_khau;
-                        } else {
-                            $dataChild[] = '';
-                        }
-                    }
-                } else if ($numHis == 3) {
-                    foreach ($itemHis as $indexHis => $iHis) {
-                        if ($indexHis == 0) {
-                            continue;
-                        }
-                        if ($iHis->hinh_thuc_thanh_toan == 'TM') {
-                            $dataChild[] = $iHis->so_tien_nop;
-                            $dataChild[] = '';
-                        } else if ($iHis->hinh_thuc_thanh_toan == 'CK') {
-                            $dataChild[] = '';
-                            $dataChild[] = $iHis->so_tien_nop;
-                        }
-
-                        if ($iHis->chiet_khau > 0) {
-                            $dataChild[] = $iHis->chiet_khau;
-                        } else {
-                            $dataChild[] = '';
-                        }
-                    }
-                } else if ($numHis == 4) {
-                    foreach ($itemHis as $indexHis => $iHis) {
-                        if ($indexHis == 0 || $indexHis == 1) {
-                            continue;
-                        }
-                        if ($iHis->hinh_thuc_thanh_toan == 'TM') {
-                            $dataChild[] = $iHis->so_tien_nop;
-                            $dataChild[] = '';
-                        } else if ($iHis->hinh_thuc_thanh_toan == 'CK') {
-                            $dataChild[] = '';
-                            $dataChild[] = $iHis->so_tien_nop;
-                        }
-
-                        if ($iHis->chiet_khau > 0) {
-                            $dataChild[] = $iHis->chiet_khau;
-                        } else {
-                            $dataChild[] = '';
-                        }
-                    }
-                } else if ($numHis == 5) {
-                    foreach ($itemHis as $indexHis => $iHis) {
-                        if ($indexHis == 0 || $indexHis == 1 || $indexHis == 2) {
-                            continue;
-                        }
-                        if ($iHis->hinh_thuc_thanh_toan == 'TM') {
-                            $dataChild[] = $iHis->so_tien_nop;
-                            $dataChild[] = '';
-                        } else if ($iHis->hinh_thuc_thanh_toan == 'CK') {
-                            $dataChild[] = '';
-                            $dataChild[] = $iHis->so_tien_nop;
-                        }
-
-                        if ($iHis->chiet_khau > 0) {
-                            $dataChild[] = $iHis->chiet_khau;
-                        } else {
-                            $dataChild[] = '';
-                        }
-                    }
-                }
+            if ($typeReportInt === 1 || $typeReportInt === 2) {
+                $dataChild[] = $item->loaiNop;
             }
 
             $dataChild[] = $item->hinh_thuc_thanh_toan == 'TM' ? $item->so_tien_nop : '';
@@ -375,41 +166,34 @@ class BaoCaoController extends Controller
             $dataChild[] = $item->chiet_khau;
             $dataChild[] = $item->so_tien_con_lai;
             $dataChild[] = $item->so_tien_thu_ho;
-            $dataChild[] = User::findOne($item->nguoi_tao) ? User::findOne($item->nguoi_tao)->ho_ten : '';
+            $dataChild[] = $item->nguoiTao ? $item->nguoiTao->ho_ten : '';
 
             $data[] = $dataChild;
         }
 
-
-
-
-
-        /* $data = [
-            [1, '03494', 'Nguyễn Tấn Lộc', '084207005619', 'Hạng A1', 'Khóa 1','', '', '', '', '', '', 240000, 0, 0, 0, 'Trần Minh Thư'],
-            [2, '03495', 'Nguyễn Vũ Gia Huy', '084207006928', 'Hạng A1', 'Khóa 21', '', '', '', '', '', '', 240000, 0, 0, 0, 'Trần Minh Thư'],
-            [3, '03496', 'Lê Thanh Sang', '084093008582', 'Hạng A1', 'Khóa 1', '', '', '', '', '', '', 240000, 0, 0, 0, 'Trần Minh Thư'],
-        ]; */
-
-        foreach ($data as $rowData) {
-            $col = 'A';
-            foreach ($rowData as $value) {
-                $sheet->setCellValue($col . $row, $value);
-                $col++;
-            }
-            $row++;
+        $startRow = 7;
+        $rowCount = count($data);
+        if ($rowCount > 0) {
+            $sheet->fromArray($data, null, 'A' . $startRow, true);
         }
-        //tính tổng dòng cuối $row
+        $row = $startRow + $rowCount;
+
+        // Dòng tổng cuối bảng
         $sheet->setCellValue('L' . $row, 'TỔNG');
-        $sheet->setCellValue('M' . $row, '=SUM(M7:M' . ($row - 1) . ')');
-        $sheet->setCellValue('N' . $row, '=SUM(N7:N' . ($row - 1) . ')');
-        $sheet->setCellValue('O' . $row, '=SUM(O7:O' . ($row - 1) . ')');
-        //$sheet->setCellValue('Q'.$row, '=SUM(Q7:Q'.($row-1).')');'
+        if ($rowCount > 0) {
+            $sheet->setCellValue('M' . $row, '=SUM(M7:M' . ($row - 1) . ')');
+            $sheet->setCellValue('N' . $row, '=SUM(N7:N' . ($row - 1) . ')');
+            $sheet->setCellValue('O' . $row, '=SUM(O7:O' . ($row - 1) . ')');
+        } else {
+            $sheet->setCellValue('M' . $row, 0);
+            $sheet->setCellValue('N' . $row, 0);
+            $sheet->setCellValue('O' . $row, 0);
+        }
         $sheet->setCellValue('Q' . $row, $modelSoTienThuHo);
 
-
-        //sét numberformat
-        //$sheet->getStyle('G7:P'.($row-1))
-        $sheet->getStyle('G7:Q' . $row)
+        // Number format
+        $numberRange = ($typeReportInt === 3) ? ('G7:Q' . $row) : ('F7:Q' . $row);
+        $sheet->getStyle($numberRange)
             ->getNumberFormat()
             ->setFormatCode('#,##0');
 
@@ -417,16 +201,27 @@ class BaoCaoController extends Controller
         $sheet->getStyle('A' . $row . ':R' . $row)->getFont()->setBold(true);
 
         // Kẻ border toàn bảng
-        //$sheet->getStyle("A7:Q" . ($row-1))->applyFromArray([
-        $sheet->getStyle("A7:R" . $row)->applyFromArray([
+        $sheet->getStyle('A7:R' . $row)->applyFromArray([
             'borders' => [
                 'allBorders' => ['borderStyle' => Border::BORDER_THIN]
             ]
         ]);
 
-        // Auto size
-        foreach (range('A', 'R') as $col) {
-            $sheet->getColumnDimension($col)->setAutoSize(true);
+        // Tối ưu AutoSize: chỉ chạy khi số dòng vừa phải; bảng lớn dùng độ rộng chuẩn để xuất nhanh
+        if ($rowCount <= 300) {
+            foreach (range('A', 'R') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+        } else {
+            $fixedWidths = [
+                'A' => 7, 'B' => 13, 'C' => 24, 'D' => 16, 'E' => 16, 'F' => 18,
+                'G' => 12, 'H' => 12, 'I' => 12, 'J' => 12, 'K' => 12, 'L' => 16,
+                'M' => 15, 'N' => 15, 'O' => 14, 'P' => 14, 'Q' => 15, 'R' => 22,
+            ];
+            foreach ($fixedWidths as $col => $width) {
+                $sheet->getColumnDimension($col)->setAutoSize(false);
+                $sheet->getColumnDimension($col)->setWidth($width);
+            }
         }
 
         // Dọn sạch output buffer
@@ -444,11 +239,53 @@ class BaoCaoController extends Controller
         $writer = new Xlsx($spreadsheet);
         $writer->save('php://output');
         exit;
+    }
 
-        /* return $this->asJson([
-            'status' => 'success',
-            'content' => $content,
-        ]); */
+    /**
+     * Trả về đúng 6 ô lịch sử thanh toán (Lần 1 + Lần 2) cho 1 dòng Excel, giữ nguyên logic theo mẫu.
+     *
+     * @param array $itemHis
+     * @param int $numHis
+     * @param bool $onlyUpToTwoHistory Mẫu 1 chỉ hiển thị khi tổng số lần nộp trước <= 2
+     * @return array
+     */
+    private static function buildExcelHistoryCells(array $itemHis, $numHis, $onlyUpToTwoHistory = false)
+    {
+        if ($numHis === 0 || ($onlyUpToTwoHistory && $numHis > 2) || (!$onlyUpToTwoHistory && $numHis > 5)) {
+            return ['', '', '', '', '', ''];
+        }
+
+        $skipCount = 0;
+        if ($numHis === 3) {
+            $skipCount = 1;
+        } elseif ($numHis === 4) {
+            $skipCount = 2;
+        } elseif ($numHis === 5) {
+            $skipCount = 3;
+        }
+
+        $cells = [];
+        foreach ($itemHis as $indexHis => $iHis) {
+            if ($indexHis < $skipCount) {
+                continue;
+            }
+            if ($iHis['hinh_thuc_thanh_toan'] == 'TM') {
+                $cells[] = $iHis['so_tien_nop'];
+                $cells[] = '';
+            } elseif ($iHis['hinh_thuc_thanh_toan'] == 'CK') {
+                $cells[] = '';
+                $cells[] = $iHis['so_tien_nop'];
+            } else {
+                $cells[] = '';
+                $cells[] = '';
+            }
+            $cells[] = ($iHis['chiet_khau'] > 0) ? $iHis['chiet_khau'] : '';
+        }
+
+        while (count($cells) < 6) {
+            $cells[] = '';
+        }
+        return array_slice($cells, 0, 6);
     }
 
     /**

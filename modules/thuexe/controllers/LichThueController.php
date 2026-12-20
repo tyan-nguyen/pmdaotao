@@ -744,6 +744,117 @@ class LichThueController extends Controller
     }
 
     /**
+     * Thay đổi xe thuê (chỉ cho phép chọn xe cùng loại, kiểm tra trùng lịch và ghi log lịch sử).
+     * Bắt buộc phân quyền route /thuexe/lich-thue/doi-xe qua GhostAccessControl.
+     *
+     * @param integer $id
+     * @return mixed
+     */
+    public function actionDoiXe($id)
+    {
+        $request = Yii::$app->request;
+        $model = $this->findModel($id);
+
+        if (!in_array($model->trang_thai, LichThue::getTrangThaiHieuLuc(), true)) {
+            $msg = 'Chỉ được phép đổi xe đối với lịch thuê đang có hiệu lực (<strong>Lên lịch</strong> hoặc <strong>Xuất phiếu</strong>).';
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Không thể đổi xe',
+                    'content' => '<div class="alert alert-warning mb-0"><i class="fa fa-exclamation-triangle me-1"></i>' . $msg . '</div>',
+                    'footer' => Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']),
+                ];
+            }
+            Yii::$app->session->setFlash('warning', strip_tags($msg));
+            return $this->redirect(['index-public']);
+        }
+
+        $xeCu = $model->xe;
+        $dsXeCungLoai = $xeCu
+            ? LichThue::getDsXeCamUngCungLoai($xeCu->id_loai_xe, $xeCu->id, $xeCu->phan_loai)
+            : [];
+
+        $formFooter = Html::button('Đóng lại', ['class' => 'btn btn-default pull-left', 'data-bs-dismiss' => 'modal']) .
+            Html::button('<i class="fa fa-exchange-alt me-1"></i> Xác nhận đổi xe', ['class' => 'btn btn-warning', 'type' => 'submit']);
+
+        if ($request->isGet) {
+            if ($request->isAjax) {
+                Yii::$app->response->format = Response::FORMAT_JSON;
+                return [
+                    'title' => 'Đổi xe lịch thuê #' . $model->id,
+                    'content' => $this->renderAjax('doi_xe', [
+                        'model' => $model,
+                        'xeCu' => $xeCu,
+                        'dsXeCungLoai' => $dsXeCungLoai,
+                        'selectedXeId' => null,
+                    ]),
+                    'footer' => $formFooter,
+                ];
+            }
+            return $this->render('doi_xe', [
+                'model' => $model,
+                'xeCu' => $xeCu,
+                'dsXeCungLoai' => $dsXeCungLoai,
+                'selectedXeId' => null,
+            ]);
+        }
+
+        $postData = $request->post('LichThue', []);
+        $newXeId = isset($postData['id_xe']) ? (int)$postData['id_xe'] : 0;
+        $lyDoDoiXe = isset($postData['ly_do_doi_xe']) ? trim((string)$postData['ly_do_doi_xe']) : '';
+        $model->ly_do_doi_xe = $lyDoDoiXe;
+
+        $xeMoi = $newXeId > 0 ? Xe::findOne($newXeId) : null;
+        if ($newXeId <= 0) {
+            $model->addError('id_xe', 'Vui lòng chọn xe mới để thay đổi.');
+        } elseif (!$xeMoi) {
+            $model->addError('id_xe', 'Xe mới được chọn không tồn tại trong hệ thống.');
+        } elseif ($xeCu && (int)$xeMoi->id === (int)$xeCu->id) {
+            $model->addError('id_xe', 'Vui lòng chọn xe khác với xe hiện tại.');
+        } elseif ($xeCu && ((int)$xeMoi->id_loai_xe !== (int)$xeCu->id_loai_xe || ($xeCu->phan_loai === Xe::PHANLOAI_SATHACH && $xeMoi->phan_loai !== Xe::PHANLOAI_SATHACH))) {
+            $tenLoaiCu = $xeCu->loaiXe ? $xeCu->loaiXe->ten_loai_xe : 'cùng hạng';
+            $model->addError('id_xe', 'Chỉ được phép đổi sang xe cùng loại (' . $tenLoaiCu . ').');
+        }
+
+        if (!$model->hasErrors()) {
+            $model->id_xe = (int)$xeMoi->id;
+            if ($model->save()) {
+                if ($request->isAjax) {
+                    Yii::$app->response->format = Response::FORMAT_JSON;
+                    return [
+                        'forceClose' => true,
+                        'forceReload' => '#crud-datatable-pjax',
+                        'tcontent' => 'Đã đổi xe lịch #' . $model->id . ' sang ' . $xeMoi->tenXeShort . '!',
+                    ];
+                }
+                Yii::$app->session->setFlash('success', 'Đã đổi xe lịch #' . $model->id . ' sang ' . $xeMoi->tenXeShort . '!');
+                return $this->redirect(['index-public']);
+            }
+        }
+
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => 'Đổi xe lịch thuê #' . $model->id,
+                'content' => $this->renderAjax('doi_xe', [
+                    'model' => $model,
+                    'xeCu' => $xeCu,
+                    'dsXeCungLoai' => $dsXeCungLoai,
+                    'selectedXeId' => $newXeId ?: null,
+                ]),
+                'footer' => $formFooter,
+            ];
+        }
+
+        return $this->render('doi_xe', [
+            'model' => $model,
+            'xeCu' => $xeCu,
+            'dsXeCungLoai' => $dsXeCungLoai,
+            'selectedXeId' => $newXeId ?: null,
+        ]);
+    }
+
+    /**
      * Delete an existing LichThue model.
      * For ajax request will return json object
      * and for non-ajax request if deletion is successful, the browser will be redirected to the 'index' page.
