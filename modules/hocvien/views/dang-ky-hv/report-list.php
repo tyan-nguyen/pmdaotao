@@ -13,10 +13,10 @@ $weekStart = date('d/m/Y', $mondayTs);
 $weekEnd = date('d/m/Y', $sundayTs);
 
 $rangeOptions = [
+    'custom' => 'Khác (tự chọn khoảng thời gian)',
     'today' => "Hôm nay ($today)",
     'yesterday' => "Hôm qua ($yesterday)",
     'this_week' => "Tuần này ($weekStart - $weekEnd)",
-    'custom' => 'Khác (tự chọn khoảng thời gian)',
 ];
 
 $typeReportOptions = [
@@ -30,7 +30,7 @@ $typeReportOptions = [
     <div class="row g-2 align-items-end mb-2">
         <div class="col-md-4">
             <label class="form-label text-primary fw-bold mb-1" for="hv_rp_range">Khoảng thời gian</label>
-            <?= Html::dropDownList('hv_rp_range', 'today', $rangeOptions, [
+            <?= Html::dropDownList('hv_rp_range', 'custom', $rangeOptions, [
                 'id' => 'hv_rp_range',
                 'class' => 'form-select',
             ]) ?>
@@ -135,7 +135,7 @@ $typeReportOptions = [
 
     <div id="hv_rp_preview" class="border rounded p-2 bg-white" style="min-height: 140px; max-height: 460px; overflow: auto;">
         <div class="text-center text-muted py-4">
-            <i class="fa fa-spinner fa-spin me-1"></i> Đang tải báo cáo...
+            <i class="fa fa-calendar me-1"></i> Đang ở chế độ tự chọn khoảng thời gian. Vui lòng kiểm tra Từ ngày/giờ và Đến ngày/giờ rồi bấm <strong>Xem</strong>.
         </div>
     </div>
 </div>
@@ -280,9 +280,11 @@ $typeReportOptions = [
                 }
             });
 
-        // Tự động tải preview Hôm nay (Mẫu 3) khi mở popup
-        setTimeout(function() {
-            loadHvReportList('preview');
-        }, 150);
+        // Chỉ tự động tải preview khi mặc định không phải chế độ tự chọn ('custom')
+        if ($('#hv_rp_range').val() !== 'custom') {
+            setTimeout(function() {
+                loadHvReportList('preview');
+            }, 150);
+        }
     })();
 </script>
