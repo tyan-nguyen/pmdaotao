@@ -91,11 +91,11 @@ $tongGpsKm = 0.0;
                     <th width="140">Biển số xe</th>
                     <th width="80">Số lượt</th>
                     <th width="105">Tổng giờ chạy</th>
-                    <?php if ($useCamera): ?>
-                        <th width="120">Cổng sân cảm biến</th>
-                    <?php endif; ?>
                     <?php if ($useGps): ?>
                         <th width="110">Định vị GPS</th>
+                    <?php endif; ?>
+                    <?php if ($useCamera): ?>
+                        <th width="120">Cổng sân cảm biến</th>
                     <?php endif; ?>
                     <?php if ($useCamera): ?>
                         <th width="120">Cổng SCB chi tiết</th>
@@ -144,15 +144,6 @@ $tongGpsKm = 0.0;
                             <td style="text-align:center" class="fw-bold"><?= $xe ? Html::encode($xe->bien_so_xe) : '-' ?></td>
                             <td style="text-align:center"><?= number_format($luot) ?></td>
                             <td style="text-align:right" class="fw-bold text-primary"><?= number_format($gio, 1) ?> giờ</td>
-                            <?php if ($useCamera): ?>
-                                <td style="text-align:right">
-                                    <?php if ($camLuot > 0): ?>
-                                        <span class="fw-bold text-success"><?= number_format($camPhut / 60, 1) ?> giờ</span>
-                                    <?php else: ?>
-                                        <span class="text-muted">-</span>
-                                    <?php endif; ?>
-                                </td>
-                            <?php endif; ?>
                             <?php if ($useGps): ?>
                                 <td style="text-align:right">
                                     <?php if (!$xe || trim((string)$xe->imei_gps) === ''): ?>
@@ -161,6 +152,15 @@ $tongGpsKm = 0.0;
                                         <span class="text-danger small" title="<?= Html::encode($item['gps_error']) ?>">Lỗi kết nối</span>
                                     <?php elseif ($gpsOk === true): ?>
                                         <span class="fw-bold text-info"><?= number_format($gpsAccSec / 3600, 1) ?> giờ</span>
+                                    <?php else: ?>
+                                        <span class="text-muted">-</span>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
+                            <?php if ($useCamera): ?>
+                                <td style="text-align:right">
+                                    <?php if ($camLuot > 0): ?>
+                                        <span class="fw-bold text-success"><?= number_format($camPhut / 60, 1) ?> giờ</span>
                                     <?php else: ?>
                                         <span class="text-muted">-</span>
                                     <?php endif; ?>
@@ -191,14 +191,14 @@ $tongGpsKm = 0.0;
                     <td colspan="4" align="right" style="text-align: right;">TỔNG CỘNG</td>
                     <td align="center" style="text-align: center;"><?= number_format($tongLuot) ?></td>
                     <td align="right" style="text-align: right;"><?= number_format($tongGio, 1) ?> giờ</td>
-                    <?php if ($useCamera): ?>
-                        <td align="right" style="text-align: right;">
-                            <?= number_format($tongCamPhut / 60, 1) ?> giờ
-                        </td>
-                    <?php endif; ?>
                     <?php if ($useGps): ?>
                         <td align="right" style="text-align: right;">
                             <?= number_format($tongGpsAccSec / 3600, 1) ?> giờ
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($useCamera): ?>
+                        <td align="right" style="text-align: right;">
+                            <?= number_format($tongCamPhut / 60, 1) ?> giờ
                         </td>
                     <?php endif; ?>
                     <?php if ($useCamera): ?>
