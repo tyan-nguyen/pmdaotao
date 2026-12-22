@@ -41,16 +41,18 @@ $sortOptions = [
             ]) ?>
         </div>
         <div class="col-md-4 d-flex flex-wrap align-items-center gap-3 pt-3">
-            <!--  <div class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" id="gx_use_camera" value="1">
-                <label class="form-check-label fw-semibold text-dark" for="gx_use_camera">
-                    Lấy theo camera đếm xe <span class="text-muted small">(Cổng sân cảm biến)</span>
-                </label>
-            </div> -->
+
             <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" id="gx_use_gps" value="1">
                 <label class="form-check-label fw-semibold text-dark" for="gx_use_gps">
                     Lấy theo định vị GPS
+                </label>
+            </div>
+
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="gx_use_camera" value="1">
+                <label class="form-check-label fw-semibold text-dark" for="gx_use_camera">
+                    Lấy theo camera đếm xe <span class="text-muted small">(Cổng sân cảm biến)</span>
                 </label>
             </div>
         </div>
