@@ -15,7 +15,7 @@ use app\modules\user\models\User;
 $isPrint = ($mode === 'print');
 $useCamera = !empty($useCamera);
 $useGps = !empty($useGps);
-$colCount = 6 + ($useCamera ? 1 : 0) + ($useGps ? 2 : 0);
+$colCount = 6 + ($useCamera ? 2 : 0) + ($useGps ? 2 : 0);
 
 $tongLuot = 0;
 $tongGio = 0.0;
@@ -92,10 +92,15 @@ $tongGpsKm = 0.0;
                     <th width="80">Số lượt</th>
                     <th width="105">Tổng giờ chạy</th>
                     <?php if ($useCamera): ?>
-                        <th width="145">Cổng sân cảm biến</th>
+                        <th width="120">Cổng sân cảm biến</th>
                     <?php endif; ?>
                     <?php if ($useGps): ?>
                         <th width="110">Định vị GPS</th>
+                    <?php endif; ?>
+                    <?php if ($useCamera): ?>
+                        <th width="120">Cổng SCB chi tiết</th>
+                    <?php endif; ?>
+                    <?php if ($useGps): ?>
                         <th width="150">GPS chi tiết</th>
                     <?php endif; ?>
                 </tr>
@@ -142,11 +147,7 @@ $tongGpsKm = 0.0;
                             <?php if ($useCamera): ?>
                                 <td style="text-align:right">
                                     <?php if ($camLuot > 0): ?>
-
-                                        <?= $camHoanThanh ?>/<?= $camLuot ?> lượt
-                                        (<?= number_format($camPhut / 60, 1) ?> giờ)
-
-
+                                        <span class="fw-bold text-success"><?= number_format($camPhut / 60, 1) ?> giờ</span>
                                     <?php else: ?>
                                         <span class="text-muted">-</span>
                                     <?php endif; ?>
@@ -164,6 +165,17 @@ $tongGpsKm = 0.0;
                                         <span class="text-muted">-</span>
                                     <?php endif; ?>
                                 </td>
+                            <?php endif; ?>
+                            <?php if ($useCamera): ?>
+                                <td style="text-align:center">
+                                    <?php if ($camLuot > 0): ?>
+                                        <span><?= $camHoanThanh ?>/<?= $camLuot ?> lượt</span>
+                                    <?php else: ?>
+                                        <span class="text-muted">-</span>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
+                            <?php if ($useGps): ?>
                                 <td style="text-align:right">
                                     <?php if ($gpsOk === true): ?>
                                         <span>Chạy <?= number_format($gpsMovingSec / 3600, 1) ?>g · <?= number_format($gpsKm, 1) ?> km</span>
@@ -182,13 +194,19 @@ $tongGpsKm = 0.0;
                     <?php if ($useCamera): ?>
                         <td align="right" style="text-align: right;">
                             <?= number_format($tongCamPhut / 60, 1) ?> giờ
-                            <small class="text-muted fw-normal">(<?= $tongCamHoanThanh ?>/<?= $tongCamLuot ?> lượt)</small>
                         </td>
                     <?php endif; ?>
                     <?php if ($useGps): ?>
                         <td align="right" style="text-align: right;">
                             <?= number_format($tongGpsAccSec / 3600, 1) ?> giờ
                         </td>
+                    <?php endif; ?>
+                    <?php if ($useCamera): ?>
+                        <td align="center" style="text-align: center;">
+                            <?= $tongCamHoanThanh ?>/<?= $tongCamLuot ?> lượt
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($useGps): ?>
                         <td align="right" style="text-align: right;">
                             Chạy <?= number_format($tongGpsMovingSec / 3600, 1) ?>g · <?= number_format($tongGpsKm, 1) ?> km
                         </td>
