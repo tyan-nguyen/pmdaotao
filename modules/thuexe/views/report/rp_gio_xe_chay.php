@@ -26,33 +26,33 @@ $sortOptions = [
 
 <div class="rp-gio-xe-chay">
     <div class="row g-2 align-items-end mb-2">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label text-primary fw-bold mb-1" for="gx_range">Khoảng thời gian</label>
             <?= Html::dropDownList('gx_range', 'today', $rangeOptions, [
                 'id' => 'gx_range',
                 'class' => 'form-select',
             ]) ?>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label text-primary fw-bold mb-1" for="gx_sort">Sắp xếp theo</label>
             <?= Html::dropDownList('gx_sort', 'gio_desc', $sortOptions, [
                 'id' => 'gx_sort',
                 'class' => 'form-select',
             ]) ?>
         </div>
-        <div class="col-md-4 d-flex flex-wrap align-items-center gap-3 pt-3">
+        <div class="col-md-6 d-flex flex-wrap align-items-center gap-3 pt-3">
 
             <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" id="gx_use_gps" value="1">
                 <label class="form-check-label fw-semibold text-dark" for="gx_use_gps">
-                    Lấy theo định vị GPS
+                    Xuất định vị GPS
                 </label>
             </div>
 
             <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" id="gx_use_camera" value="1">
                 <label class="form-check-label fw-semibold text-dark" for="gx_use_camera">
-                    Lấy theo camera đếm xe <span class="text-muted small">(Cổng sân cảm biến)</span>
+                    Xuất camera đếm xe <!-- <span class="text-muted small">(Cổng sân cảm biến) --></span>
                 </label>
             </div>
         </div>
