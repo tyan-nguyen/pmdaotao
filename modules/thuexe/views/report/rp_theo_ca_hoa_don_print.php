@@ -77,22 +77,31 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 <?php endif; ?>
 
 
+<?php if (!$isPrint): ?>
+	<div class="table-responsive">
+<?php endif; ?>
 		<table class="<?= $isPrint ? 'table-content' : 'table table-sm table-bordered table-hover mb-0 align-middle' ?>" style="width: 100%; margin-top:5px;">
 			<thead class="<?= $isPrint ? '' : 'table-light' ?>">
 				<tr class="text-center">
-					<th width="40" rowspan="2">STT</th>
-					<th width="95" rowspan="2">Số phiếu</th>
-					<th width="120" rowspan="2">Thời gian</th>
-					<th width="140" rowspan="2">GV hướng dẫn</th>
-					<th width="150" rowspan="2">Tên KH</th>
-					<th width="95" rowspan="2">Số điện thoại</th>
-					<th width="170" colspan="2">Số tiền</th>
-					<th width="85" rowspan="2">Chiết khấu</th>
-					<th width="90" rowspan="2">Ghi chú</th>
+					<th width="35" rowspan="2">STT</th>
+					<th width="80" rowspan="2">Số phiếu</th>
+					<th width="105" rowspan="2">Thời gian</th>
+					<th width="65" rowspan="2">Mã số xe SH</th>
+					<th width="95" rowspan="2">Biển số xe</th>
+					<th width="80" rowspan="2">Hạng</th>
+					<th width="55" rowspan="2">Số giờ</th>
+					<th width="75" rowspan="2">Đơn giá</th>
+					<th width="120" rowspan="2">GV hướng dẫn</th>
+					<th width="125" rowspan="2">Tên KH</th>
+					<th width="85" rowspan="2">Số điện thoại</th>
+					<th width="150" colspan="2">Số tiền</th>
+					<th width="75" rowspan="2">Chiết khấu</th>
+					<th width="80" rowspan="2">Số tiền còn lại</th>
+					<th width="80" rowspan="2">Ghi chú</th>
 				</tr>
 				<tr class="text-center">
-					<th width="85">Tiền mặt</th>
-					<th width="85">Chuyển khoản</th>
+					<th width="75">Tiền mặt</th>
+					<th width="75">Chuyển khoản</th>
 				</tr>
 
 			</thead>
@@ -105,7 +114,7 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 				if ($model == null) {
 				?>
 					<tr>
-						<td colspan="10" style="text-align:center" class="text-muted py-3">Không có dữ liệu phiếu thu trong khoảng thời gian này.</td>
+						<td colspan="16" style="text-align:center" class="text-muted py-3">Không có dữ liệu phiếu thu trong khoảng thời gian này.</td>
 					</tr>
 					<?php
 				} else {
@@ -115,30 +124,43 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 						if ($item->hinh_thuc_thanh_toan == 'CK')
 							$tongCK += $item->so_tien;
 						$tongChietKhau += (float)($item->chiet_khau ?? 0);
+						$lichThue = $item->lichThue;
+						$xe = $lichThue ? $lichThue->xe : null;
+						$loaiXe = $xe ? $xe->loaiXe : null;
 					?>
 						<tr style="<?= $item->so_tien < 0 ? 'color:red' : '' ?>" class="<?= (!$isPrint && $item->so_tien < 0) ? 'text-danger' : '' ?>">
 							<td style="text-align:center"><?= ($indexCt + 1) ?></td>
-							<td style="text-align:center"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
-							<td style="text-align:center"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
-							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->giaoVien) ? Html::encode($item->lichThue->giaoVien->ho_ten) : '' ?></td>
-							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->khachHang) ? Html::encode($item->lichThue->khachHang->ho_ten) : '' ?></td>
-							<td style="text-align:left"><?= ($item->lichThue && $item->lichThue->khachHang) ? Html::encode($item->lichThue->khachHang->so_dien_thoai) : '' ?></td>
-							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'TM' ? number_format($item->so_tien) : '' ?></td>
-							<td style="text-align:right"><?= $item->hinh_thuc_thanh_toan == 'CK' ? number_format($item->so_tien) : '' ?></td>
-							<td style="text-align:right"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
+							<td style="text-align:center" class="text-nowrap"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
+							<td style="text-align:center" class="text-nowrap"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
+							<td style="text-align:center" class="text-nowrap"><?= $xe ? Html::encode($xe->ma_so) : '' ?></td>
+							<td style="text-align:center" class="text-nowrap"><?= $xe ? Html::encode($xe->bien_so_xe) : '' ?></td>
+							<td style="text-align:center"><?= $loaiXe ? Html::encode($loaiXe->ten_loai_xe) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= ($lichThue && $lichThue->so_gio !== null) ? number_format((float)$lichThue->so_gio, 1) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= ($lichThue && $lichThue->don_gia !== null) ? number_format((float)$lichThue->don_gia) : '' ?></td>
+							<td style="text-align:left"><?= ($lichThue && $lichThue->giaoVien) ? Html::encode($lichThue->giaoVien->ho_ten) : '' ?></td>
+							<td style="text-align:left"><?= ($lichThue && $lichThue->khachHang) ? Html::encode($lichThue->khachHang->ho_ten) : '' ?></td>
+							<td style="text-align:left" class="text-nowrap"><?= ($lichThue && $lichThue->khachHang) ? Html::encode($lichThue->khachHang->so_dien_thoai) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= $item->hinh_thuc_thanh_toan == 'TM' ? number_format($item->so_tien) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= $item->hinh_thuc_thanh_toan == 'CK' ? number_format($item->so_tien) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= !empty($item->chiet_khau) ? number_format((float)$item->chiet_khau) : '' ?></td>
+							<td style="text-align:right" class="text-nowrap"><?= $item->so_tien_con_lai !== null ? number_format((float)$item->so_tien_con_lai) : '' ?></td>
 							<td style="text-align:left"><?= Html::encode($item->ghi_chu) ?></td>
 						</tr>
 				<?php }
 				} ?>
 				<tr style="font-weight: bold" class="<?= $isPrint ? '' : 'table-secondary' ?>">
-					<td colspan="6" align="right" style="text-align: right;">TỔNG CỘNG</td>
+					<td colspan="11" align="right" style="text-align: right;">TỔNG CỘNG</td>
 					<td align="right" style="text-align: right;"><?= number_format($tongTM) ?></td>
 					<td align="right" style="text-align: right;"><?= number_format($tongCK) ?></td>
 					<td align="right" style="text-align: right;"><?= number_format($tongChietKhau) ?></td>
 					<td></td>
+					<td></td>
 				</tr>
 			</tbody>
 		</table>
+<?php if (!$isPrint): ?>
+	</div>
+<?php endif; ?>
 
 <?php if ($isPrint): ?>
 		<table id="table-ky-ten" style="width: 100%; margin-top:5px;">

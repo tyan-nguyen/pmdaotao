@@ -156,7 +156,8 @@ class ReportController extends Controller
         $start = CustomFunc::convertDMYToYMD($startdate) . ' ' . $starttime;
         $end = CustomFunc::convertDMYToYMD($enddate) . ' ' . $endtime;
 
-        $query = PhieuThu::find()->alias('t');
+        $query = PhieuThu::find()->alias('t')
+            ->with(['lichThue.xe.loaiXe']);
         
         $query=$query->andFilterWhere(['>=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('".$start."','%Y-%m-%d %H:%i:%s')")]);
         $query=$query->andFilterWhere(['<=', 't.thoi_gian_tao', new Expression("STR_TO_DATE('".$end."','%Y-%m-%d %H:%i:%s')")]);
@@ -164,16 +165,16 @@ class ReportController extends Controller
             $query = $query->andFilterWhere(['t.nguoi_tao' => $byuser]);
         }
         
-        $model=$query->all();
-        $modelCount=$query->count();
-        
         if($sortby==null)
             $sortby = 'ngay';
         if($sortby == 'sohd'){
-            $model=$query->orderBy(['t.ma_so_phieu'=>SORT_ASC, 't.thoi_gian_tao'=>SORT_ASC])->all();
+            $query->orderBy(['t.ma_so_phieu'=>SORT_ASC, 't.thoi_gian_tao'=>SORT_ASC]);
         } else if($sortby == 'ngay'){
-            $model=$query->orderBy(['t.thoi_gian_tao'=>SORT_ASC])->all();
+            $query->orderBy(['t.thoi_gian_tao'=>SORT_ASC]);
         }
+
+        $model = $query->all();
+        $modelCount = count($model);
 
         $content = $this->renderPartial('rp_theo_ca_hoa_don_print', [
             'model' => $model,
