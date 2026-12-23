@@ -95,7 +95,7 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 						<th width="125" rowspan="2">Khách hàng</th>
 						<th width="85" rowspan="2">Số điện thoại</th>
 						<th width="150" colspan="3">Số tiền</th>
-						<th width="80" rowspan="2">Số tiền còn lại</th>
+						<th width="80" rowspan="2">Còn lại<br />chưa TT</th>
 						<th width="80" rowspan="2">Ghi chú</th>
 					</tr>
 					<tr class="text-center">
