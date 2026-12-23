@@ -51,7 +51,7 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 			<table id="table-tieu-de-1" style="width: 100%">
 				<tr>
 					<td colspan="2">
-						<span class="phieu-h1">BÁO CÁO DOANH THU THUÊ XE THEO PHIẾU THU</span>
+						<span class="phieu-h1">DANH SÁCH PHIẾU THU TIỀN THUÊ XE CẢM BIẾN VÀ TẬP LÁI</span>
 					</td>
 				</tr>
 				<tr>
