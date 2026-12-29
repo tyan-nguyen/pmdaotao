@@ -346,15 +346,13 @@ class LichThueController extends Controller
         $model = $this->findModel($id);
 
         if (!$model->canChoDoiLich()) {
-            $reason = 'Chỉ áp dụng Chờ đổi lịch cho lịch gốc đang ở trạng thái <strong>Xuất phiếu</strong> và đã có hóa đơn/phiếu thu thanh toán.';
-            if ($model->isLichTachCon()) {
-                $reason = 'Lịch thuê này là lịch tách con (tách từ lịch gốc #' . (int)$model->id_lich_goc . '), không thể chuyển sang Chờ đổi lịch.';
-            } elseif ($model->trang_thai === LichThue::TT_CHODOILICH) {
+            $reason = 'Chỉ áp dụng Chờ đổi lịch cho lịch thuê đang ở trạng thái <strong>Xuất phiếu</strong> và đã có hóa đơn/phiếu thu thanh toán (hoặc lịch tách con có lịch gốc đã thanh toán).';
+            if ($model->trang_thai === LichThue::TT_CHODOILICH) {
                 $reason = 'Lịch thuê này hiện đã ở trạng thái <strong>Chờ đổi lịch</strong>.';
             } elseif ($model->trang_thai === LichThue::TT_HUYLICH) {
                 $reason = 'Lịch thuê đã hủy không thể chuyển sang Chờ đổi lịch.';
             } elseif ($model->trang_thai === LichThue::TT_TACHLICH) {
-                $reason = 'Lịch thuê đã ở trạng thái Tách lịch.';
+                $reason = 'Lịch thuê gốc đã ở trạng thái Tách lịch; vui lòng thao tác Chờ đổi lịch trực tiếp trên từng lịch tách con.';
             }
 
             if ($request->isAjax) {

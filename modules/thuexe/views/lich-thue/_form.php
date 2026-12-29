@@ -399,8 +399,8 @@ if ($isHuyLich && !$isAdmin) {
 
   <?php if (!$model->isNewRecord && $model->trang_thai === LichThue::TT_CHODOILICH): ?>
     <div class="alert alert-info mb-2">
-        <i class="fa fa-clock-o me-1"></i> Lịch thuê này đang ở trạng thái <strong>Chờ đổi lịch</strong> (đã thanh toán, chưa tính vào calendar). Khi khách chốt thời gian mới, anh/chị có thể chỉnh lại ngày/giờ và đổi trạng thái về <strong>Xuất phiếu</strong>, hoặc bấm 
-        <?= Html::a('<i class="fa fa-code-branch me-1"></i>Tách lịch', ['/thuexe/lich-thue/tach-lich', 'id' => $model->id], ['class' => 'btn btn-xs btn-primary ms-1', 'role' => 'modal-remote']) ?>.
+        <i class="fa fa-clock-o me-1"></i> Lịch thuê này đang ở trạng thái <strong>Chờ đổi lịch</strong> (đã thanh toán, chưa tính vào calendar). Khi khách chốt thời gian mới, anh/chị có thể chỉnh lại ngày/giờ và đổi trạng thái về <strong>Xuất phiếu</strong><?php if (!$model->isLichTachCon()): ?>, hoặc bấm 
+        <?= Html::a('<i class="fa fa-code-branch me-1"></i>Tách lịch', ['/thuexe/lich-thue/tach-lich', 'id' => $model->id], ['class' => 'btn btn-xs btn-primary ms-1', 'role' => 'modal-remote']) ?><?php endif; ?>.
     </div>
   <?php endif; ?>
 

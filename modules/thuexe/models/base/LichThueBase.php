@@ -405,13 +405,15 @@ class LichThueBase extends PtxLichThue
     }
 
     /**
-     * Chỉ cho phép chuyển sang Chờ đổi lịch đối với lịch gốc đã thanh toán.
+     * Chỉ cho phép chuyển sang Chờ đổi lịch đối với lịch gốc đã thanh toán hoặc lịch tách con có lịch gốc đã thanh toán.
      */
     public function validateTrangThaiChoDoiLich($attribute, $params)
     {
         if ($this->trang_thai === self::TT_CHODOILICH) {
             if ($this->isLichTachCon()) {
-                $this->addError($attribute, 'Lịch tách con không thể chuyển sang trạng thái Chờ đổi lịch.');
+                if (!$this->lichGoc || !$this->lichGoc->isDaCoHoaDonThanhToan()) {
+                    $this->addError($attribute, 'Chỉ áp dụng trạng thái Chờ đổi lịch cho lịch tách con có lịch gốc đã thanh toán.');
+                }
             } elseif (!$this->isNewRecord && !$this->isDaCoHoaDonThanhToan()) {
                 $this->addError($attribute, 'Chỉ áp dụng trạng thái Chờ đổi lịch cho lịch thuê đã có hóa đơn thanh toán.');
             }
@@ -728,13 +730,18 @@ class LichThueBase extends PtxLichThue
 
     /**
      * Có thể chuyển sang trạng thái Chờ đổi lịch hay không.
+     * Áp dụng cho lịch gốc đã thanh toán đang ở trạng thái Xuất phiếu, hoặc lịch tách con đang Xuất phiếu có lịch gốc đã thanh toán.
      * @return bool
      */
     public function canChoDoiLich()
     {
-        return !$this->isLichTachCon()
-            && $this->trang_thai === self::TT_XUATHOADON
-            && $this->isDaCoHoaDonThanhToan();
+        if ($this->trang_thai !== self::TT_XUATHOADON) {
+            return false;
+        }
+        if ($this->isLichTachCon()) {
+            return $this->lichGoc !== null && $this->lichGoc->isDaCoHoaDonThanhToan();
+        }
+        return $this->isDaCoHoaDonThanhToan();
     }
 
     /**
