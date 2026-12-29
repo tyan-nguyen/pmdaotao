@@ -89,7 +89,7 @@ return [
         'attribute'=>'ma_so_phieu',
         'label'=>'Mã số',
         'value'=>function($model){
-            return CustomFunc::fillNumber($model->ma_so_phieu);
+            return $model->maSoPhieuHienThi;
         },
         'width' => '50px',
         'contentOptions' => [ 'style' => 'text-align:center' ],

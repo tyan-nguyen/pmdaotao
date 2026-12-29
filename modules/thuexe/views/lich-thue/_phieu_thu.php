@@ -30,7 +30,7 @@ use yii\helpers\Html;
             foreach ($model->phieuThus as $pThu): ?>
                 <tr <?= ($pThu->loai_phieu==PhieuThu::PHIEUCHILABEL)?'class="tr-red"':'' ?> >
                     <td><?= $index ?></td>
-                    <td><?= CustomFunc::fillNumber($pThu->ma_so_phieu) ?></td>
+                    <td><?= $pThu->maSoPhieuHienThi ?></td>
                     <td><?= $pThu->hinh_thuc_thanh_toan ?></td>
                     
                     <td><?= number_format($pThu->so_tien, 0, ',', '.') ?></td>

@@ -276,6 +276,9 @@ class DangKyHvController extends Controller
                         Html::button('Lưu lại', ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
             } else if ($model->load($request->post())) {
+                if (!User::hasRole('Admin', true)) {
+                    $model->id_lien_ket = $oldModel->id_lien_ket;
+                }
                 if ($oldModel->da_nhan_ao == false && $model->da_nhan_ao == true) {
                     $model->nguoi_giao_ao = Yii::$app->user->id;
                 }
@@ -317,14 +320,18 @@ class DangKyHvController extends Controller
             /*
             *   Process for non-ajax request
             */
-            if ($model->load($request->post()) && $model->save()) {
-                $this->saveHocVienGplxs($model->id, $request->post('HocVienGplx'));
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('update', [
-                    'model' => $model,
-                ]);
+            if ($model->load($request->post())) {
+                if (!User::hasRole('Admin', true)) {
+                    $model->id_lien_ket = $oldModel->id_lien_ket;
+                }
+                if ($model->save()) {
+                    $this->saveHocVienGplxs($model->id, $request->post('HocVienGplx'));
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
             }
+            return $this->render('update', [
+                'model' => $model,
+            ]);
         }
     }
 

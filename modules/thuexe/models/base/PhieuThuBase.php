@@ -215,4 +215,29 @@ class PhieuThuBase extends PtxPhieuThu
         }
         return $label;
     }
+
+    /**
+     * Mã số phiếu dùng cho hiển thị và in ấn (không thay đổi dữ liệu/cấu trúc DB):
+     * - Lịch thuê của học viên (đã chọn học viên): thêm hậu tố "-HV"
+     * - Lịch thuê của khách lẻ (đã chọn khách lẻ): thêm hậu tố "-KH"
+     * - Chưa chọn học viên hoặc khách lẻ: chỉ hiển thị mã số gốc
+     *
+     * @return string
+     */
+    public function getMaSoPhieuHienThi()
+    {
+        if ($this->ma_so_phieu === null || $this->ma_so_phieu === '') {
+            return '';
+        }
+        $code = CustomFunc::fillNumber($this->ma_so_phieu);
+        $lichThue = $this->lichThue;
+        if ($lichThue && !empty($lichThue->id_khach_hang)) {
+            if ($lichThue->loai_khach_hang === LichThue::KH_HOCVIEN) {
+                $code .= '-HV';
+            } elseif ($lichThue->loai_khach_hang === LichThue::KH_KHACHNGOAI) {
+                $code .= '-KH';
+            }
+        }
+        return $code;
+    }
 }

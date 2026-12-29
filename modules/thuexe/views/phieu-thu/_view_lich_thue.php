@@ -143,7 +143,7 @@ $conLai = (float)$model->tienChuaThanhToan;
                             <?php foreach ($phieuThus as $idx => $pt): ?>
                                 <tr class="small">
                                     <td class="text-center"><?= $idx + 1 ?></td>
-                                    <td class="text-center fw-bold"><?= CustomFunc::fillNumber($pt->ma_so_phieu) ?></td>
+                                    <td class="text-center fw-bold"><?= $pt->maSoPhieuHienThi ?></td>
                                     <td class="text-center">
                                         <?php if ($pt->loai_phieu === PhieuThu::PHIEUCHILABEL): ?>
                                             <span class="badge bg-danger">Phiếu chi</span>

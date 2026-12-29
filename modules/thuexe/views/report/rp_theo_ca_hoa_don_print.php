@@ -130,7 +130,7 @@ $byUserName = $byUserModel ? $byUserModel->ho_ten : 'Tất cả';
 						?>
 							<tr style="<?= $item->so_tien < 0 ? 'color:red' : '' ?>" class="<?= (!$isPrint && $item->so_tien < 0) ? 'text-danger' : '' ?>">
 								<td style="text-align:center"><?= ($indexCt + 1) ?></td>
-								<td style="text-align:center" class="text-nowrap"><?= CustomFunc::fillNumber($item->ma_so_phieu) ?></td>
+								<td style="text-align:center" class="text-nowrap"><?= $item->maSoPhieuHienThi ?></td>
 								<td style="text-align:center" class="text-nowrap"><?= CustomFunc::convertYMDHISToDMYHI($item->thoi_gian_tao) ?></td>
 								<td style="text-align:center" class="text-nowrap"><?= $xe ? Html::encode($xe->ma_so) : '' ?></td>
 								<td style="text-align:center" class="text-nowrap"><?= $xe ? Html::encode($xe->bien_so_xe) : '' ?></td>

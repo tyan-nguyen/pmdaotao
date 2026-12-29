@@ -93,17 +93,20 @@ if ($model->id_nhan_ho_so_ho > 0) {
             <?= $form->field($model, 'so_dien_thoai')->textInput(['maxlength' => true]) ?>
         </div>
         <div class="col-lg-3 col-md-6">
+            <?php $canEditLienKet = $model->isNewRecord || User::hasRole('Admin', true); ?>
             <label><?= $model->getAttributeLabel('id_lien_ket') ?></label>
             <?= $form->field($model, 'id_lien_ket')->widget(Select2::classname(), [
                 'initValueText' => $initValueLienKet, // This shows selected text on form load
                 'language' => 'vi',
+                'disabled' => !$canEditLienKet,
                 'options' => [
                     'placeholder' => 'Chọn dm liên kết...',
                     'class' => 'form-control',
-                    'id' => 'idLienKet'
+                    'id' => 'idLienKet',
+                    'disabled' => !$canEditLienKet,
                 ],
                 'pluginOptions' => [
-                    'allowClear' => true,
+                    'allowClear' => $canEditLienKet,
                     'dropdownParent' => new yii\web\JsExpression('$("#ajaxCrudModal .modal-body")'),
                     'width' => '100%',
                     'minimumInputLength' => 0, // ← allow fetch without typing

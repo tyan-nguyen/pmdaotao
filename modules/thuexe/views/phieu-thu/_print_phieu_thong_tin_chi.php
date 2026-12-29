@@ -35,7 +35,7 @@ use app\custom\CustomFunc;
     				<span class="phieu-h1">PHIẾU CHI TIỀN</span>
     				<br/><span>Ngày <?= date('d') ?> tháng <?= date('m') ?> năm <?= date('Y') ?></span>
     			</td>
-    			<td>Số: <?= ($nhap && $model->ma_so_phieu==null) ? '' : CustomFunc::fillNumber($model->ma_so_phieu) ?></td>
+    			<td>Số: <?= ($nhap && $model->ma_so_phieu==null) ? '' : $model->maSoPhieuHienThi ?></td>
     		</tr>
     	</table>
     	
