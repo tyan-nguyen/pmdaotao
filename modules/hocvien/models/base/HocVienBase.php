@@ -525,7 +525,7 @@ class HocVienBase extends \app\models\HvHocVien
     {
         return [
             /*[['id_hang', 'ho_ten', 'so_cccd','id_hang'], 'required'],*/
-            [['id_hang', 'ho_ten', 'noi_dang_ky', 'gioi_tinh', 'so_dien_thoai', 'ngay_sinh', 'so_cccd'], 'required'],
+            [['id_hang', 'ho_ten', 'noi_dang_ky', 'gioi_tinh', 'so_dien_thoai', 'ngay_sinh', 'so_cccd', 'id_xa', 'id_tinh'], 'required'],
             [['id_khoa_hoc', 'id_hoc_phi', 'nguoi_tao', 'gioi_tinh', 'id_hang', 'id_nhom', 'nguoi_duyet', 'ma_so_phieu', 'so_lan_in_phieu', 'co_ho_so_thue', 'da_nhan_ao', 'id_giao_vien', 'huy_ho_so', 'da_nhan_tai_lieu', 'da_nop_du', 'nguoi_giao_ao', 'nguoi_giao_tai_lieu', 'id_xa', 'id_tinh', 'id_lien_ket', 'id_nguoi_nhap_lien_ket', 'id_nhan_ho_so_ho', 'id_nguoi_nhap_nhan_ho_so_ho'], 'integer'],
             [['thoi_gian_tao', 'thoi_gian_hoan_thanh_ho_so', 'thoi_gian_huy_ho_so', 'ngay_sinh', 'ngay_het_han_cccd', 'ngay_nhan_ho_so_ho', 'ngay_cap_cmnd', 'ngay_tt_gplx', 'ngay_cap_gplx', 'ngay_hh_gplx'], 'safe'],
             [['ho_ten', 'so_dien_thoai', 'so_cccd', 'trang_thai', 'dia_chi', 'dia_chi_chi_tiet', 'trang_thai_duyet'], 'string', 'max' => 255],
